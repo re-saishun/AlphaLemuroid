@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,11 +55,11 @@ val CalmDim = Color(0xFF9DB8AB)
 @Composable
 private fun pixelFont(): FontFamily = FontFamily(Font(R.font.press_start_2p))
 
-private enum class LearningTab(val label: String) {
-    CURRENT("Current"),
-    HISTORY("History"),
-    DECK("Deck"),
-    SETTINGS("Settings"),
+private enum class LearningTab(val icon: String) {
+    CURRENT("⌂"),
+    HISTORY("▤"),
+    DECK("▦"),
+    SETTINGS("⚙"),
 }
 
 /**
@@ -79,6 +78,8 @@ fun LearningScreen(
     onResize: (Offset) -> Unit = {},
     onPinch: (Float) -> Unit = {},
     onGestureEnd: () -> Unit = {},
+    heightFraction: Float = 0.62f,
+    onHeightChange: (Float) -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -141,42 +142,49 @@ fun LearningScreen(
             .border(1.dp, CalmAccent.copy(alpha = 0.55f), RoundedCornerShape(14.dp)),
     ) {
         Column(modifier = Modifier.fillMaxSize().padding(10.dp)) {
-            // Drag + pinch header.
+            // Drag header: distinct accent band, one drag gesture only
+            // (pinch here used to swallow the drag, box could not move).
             Row(
                 modifier = Modifier.fillMaxWidth()
+                    .background(Color(0xFF1F3D2E), RoundedCornerShape(8.dp))
+                    .border(1.dp, CalmAccent, RoundedCornerShape(8.dp))
                     .pointerInput(Unit) {
                         detectDragGestures(
+                            onDragStart = { it.consume() },
                             onDragEnd = onGestureEnd,
                             onDragCancel = onGestureEnd,
                         ) { change, drag -> change.consume(); onDrag(drag) }
                     }
-                    .pointerInput(Unit) {
-                        detectTransformGestures { _, _, zoom, _ ->
-                            if (zoom != 1f) onPinch(zoom)
-                        }
-                    }
-                    .padding(vertical = 4.dp),
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("⠿ MANABUPATCH", color = CalmAccent, fontSize = 9.sp, fontFamily = pixelFont())
-                Text(profile.systemId.uppercase(), color = CalmDim, fontSize = 10.sp)
+                Text("⠿⠿ MANABUPATCH ⠿⠿", color = CalmText, fontSize = 10.sp, fontFamily = pixelFont())
+                Text(profile.systemId.uppercase(), color = CalmAccent, fontSize = 9.sp, fontFamily = pixelFont())
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 LearningTab.entries.forEachIndexed { index, entry ->
-                    Text(
-                        text = (if (index == cursor) ">" else "") + entry.label,
-                        color = if (entry == tab) CalmBg else CalmAccent,
-                        fontSize = 7.sp, fontFamily = pixelFont(),
-                        modifier = Modifier
+                    Box(
+                        modifier = Modifier.weight(1f)
                             .background(
                                 if (entry == tab) CalmAccent else Color.Transparent,
                                 RoundedCornerShape(6.dp),
                             )
                             .border(1.dp, CalmAccent.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
                             .clickable { tab = entry; cursor = index }
-                            .padding(horizontal = 6.dp, vertical = 4.dp),
-                    )
+                            .padding(vertical = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = (if (index == cursor) ">" else "") + entry.icon,
+                            color = if (entry == tab) CalmBg else CalmAccent,
+                            fontSize = 14.sp, fontFamily = pixelFont(),
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -191,11 +199,11 @@ fun LearningScreen(
                                 containerColor = CalmAccent, contentColor = CalmBg,
                             ),
                         ) {
-                            Text(if (scanning) "Memindai…" else "Scan teks", fontSize = 12.sp)
+                            Text(if (scanning) "Memindai…" else "Scan teks", fontSize = 9.sp, fontFamily = pixelFont())
                         }
                         status?.let {
                             Spacer(Modifier.height(4.dp))
-                            Text(it, color = CalmDim, fontSize = 10.sp)
+                            Text(it, color = CalmDim, fontSize = 8.sp, fontFamily = pixelFont(), lineHeight = 13.sp)
                         }
                         result?.let { r ->
                             Spacer(Modifier.height(8.dp))
@@ -218,10 +226,11 @@ fun LearningScreen(
                                                 Text(
                                                     token.reading, color = CalmDim,
                                                     fontSize = 9.sp, maxLines = 1,
+                                                    fontFamily = pixelFont(),
                                                 )
                                                 Text(
                                                     token.surface, color = CalmText,
-                                                    fontSize = 16.sp,
+                                                    fontSize = 15.sp, fontFamily = pixelFont(),
                                                     textDecoration = TextDecoration.Underline,
                                                 )
                                             }
@@ -262,29 +271,51 @@ fun LearningScreen(
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = CalmAccent, contentColor = CalmBg,
                             ),
-                        ) { Text("Ekspor Anki CSV", fontSize = 12.sp) }
-                        status?.let { Text(it, color = CalmDim, fontSize = 10.sp) }
+                        ) { Text("Ekspor Anki CSV", fontSize = 9.sp, fontFamily = pixelFont()) }
+                        status?.let { Text(it, color = CalmDim, fontSize = 8.sp, fontFamily = pixelFont(), lineHeight = 13.sp) }
                         BodyText("Kelola deck lengkap: Patch > Learning screen > Saved Decks.")
                     }
                     LearningTab.SETTINGS -> {
-                        BodyText(
-                            "Pengaturan: Patch > Learning screen. Hotkey: Settings > Controls. " +
-                                "Geser kotak dari header, cubit header / tarik pojok kanan bawah " +
-                                "untuk mengubah ukuran.",
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        ScreenPositionRow()
-                        Spacer(Modifier.height(8.dp))
+                        var roiShown by remember {
+                            mutableStateOf(
+                                ManabuPrefs.getBoolean(context, "roi_overlay_show", false),
+                            )
+                        }
+                        BodyText("Area OCR di layar utama:")
+                        Spacer(Modifier.height(6.dp))
                         Button(
-                            onClick = onDisable,
+                            onClick = {
+                                roiShown = !roiShown
+                                ManabuPrefs.setBoolean(context, "roi_overlay_show", roiShown)
+                                ManabuBridge.emit("roi_overlay")
+                            },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = CalmPanel, contentColor = CalmText,
+                                containerColor = if (roiShown) CalmAccent else CalmPanel,
+                                contentColor = if (roiShown) CalmBg else CalmText,
                             ),
-                        ) { Text("Matikan ManabuPatch", fontSize = 12.sp) }
+                        ) {
+                            Text(
+                                if (roiShown) "Sembunyikan garis area OCR"
+                                else "Tampilkan garis area OCR",
+                                fontSize = 9.sp, fontFamily = pixelFont(),
+                            )
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        BodyText("Tinggi kotak Learning:")
+                        androidx.compose.material3.Slider(
+                            value = heightFraction,
+                            onValueChange = onHeightChange,
+                            valueRange = 0.18f..0.95f,
+                            onValueChangeFinished = onGestureEnd,
+                        )
+                        BodyText(
+                            "Slider hanya mengubah tinggi (isi bisa discroll). " +
+                                "Tarik pojok kanan bawah untuk ubah ukuran ikut aspek.",
+                        )
                     }
                 }
             }
-            Text("MANABUPATCH MP7", color = CalmDim, fontSize = 8.sp)
+            Text("MANABUPATCH MP8", color = CalmDim, fontSize = 8.sp, fontFamily = pixelFont())
         }
 
         // In-box kotoba popup.
@@ -302,22 +333,23 @@ fun LearningScreen(
                         .clickable { }
                         .padding(16.dp),
                 ) {
-                    Text(token.surface, color = CalmText, fontSize = 26.sp)
+                    Text(token.surface, color = CalmText, fontSize = 22.sp, fontFamily = pixelFont())
                     if (token.reading.isNotBlank()) {
-                        Text(token.reading, color = CalmAccent, fontSize = 14.sp)
+                        Text(token.reading, color = CalmAccent, fontSize = 12.sp, fontFamily = pixelFont())
                     }
                     if (token.pos.isNotBlank()) {
-                        Text(token.pos, color = CalmDim, fontSize = 11.sp)
+                        Text(token.pos, color = CalmDim, fontSize = 9.sp, fontFamily = pixelFont())
                     }
                     if (token.baseForm.isNotBlank() && token.baseForm != token.surface) {
                         Spacer(Modifier.height(6.dp))
-                        Text("Bentuk dasar: ${token.baseForm}", color = CalmDim, fontSize = 12.sp)
+                        Text("Bentuk dasar: ${token.baseForm}", color = CalmDim, fontSize = 9.sp, fontFamily = pixelFont(), lineHeight = 14.sp)
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("Arti", color = CalmAccent, fontSize = 12.sp)
+                    Text("Arti", color = CalmAccent, fontSize = 10.sp, fontFamily = pixelFont())
                     Text(
                         token.meaning.ifBlank { "(offline: arti belum ada, isi API key)" },
-                        color = CalmText, fontSize = 16.sp,
+                        color = CalmText, fontSize = 11.sp, fontFamily = pixelFont(),
+                        lineHeight = 17.sp,
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(
@@ -326,7 +358,7 @@ fun LearningScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         TextButton(onClick = { selected = null }) {
-                            Text("Tutup", color = CalmAccent)
+                            Text("Tutup", color = CalmAccent, fontSize = 9.sp, fontFamily = pixelFont())
                         }
                         Button(
                             onClick = {
@@ -353,7 +385,7 @@ fun LearningScreen(
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = CalmAccent, contentColor = CalmBg,
                             ),
-                        ) { Text("+ Tambah ke Deck", fontSize = 12.sp) }
+                        ) { Text("+ Tambah ke Deck", fontSize = 9.sp, fontFamily = pixelFont()) }
                     }
                 }
             }
@@ -385,7 +417,7 @@ fun ScreenPositionRow() {
         "left_right" to "Left-Right", "right_left" to "Right-Left",
     )
     Column {
-        Text("GBA DS Screen Position", color = CalmText, fontSize = 12.sp)
+        Text("GBA DS Screen Position", color = CalmText, fontSize = 11.sp)
         Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             modes.forEach { (value, label) ->
@@ -416,8 +448,9 @@ fun ScreenPositionRow() {
 }
 
 @Composable
+@Composable
 private fun BodyText(text: String) =
-    Text(text, color = CalmText, fontSize = 13.sp, lineHeight = 18.sp)
+    Text(text, color = CalmText, fontSize = 10.sp, lineHeight = 17.sp, fontFamily = pixelFont())
 
 @Composable
 private fun EntryRow(title: String, subtitle: String, onClick: () -> Unit) {
@@ -425,11 +458,11 @@ private fun EntryRow(title: String, subtitle: String, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth().clickable { onClick() }
             .background(CalmPanel, RoundedCornerShape(8.dp)).padding(8.dp),
     ) {
-        Text(title.lineSequence().firstOrNull().orEmpty(), color = CalmText, fontSize = 12.sp)
+        Text(title.lineSequence().firstOrNull().orEmpty(), color = CalmText, fontSize = 10.sp, fontFamily = pixelFont(), lineHeight = 16.sp)
         if (subtitle.isNotBlank()) {
             Text(
                 subtitle.lineSequence().firstOrNull().orEmpty(),
-                color = CalmDim, fontSize = 11.sp,
+                color = CalmDim, fontSize = 9.sp, fontFamily = pixelFont(), lineHeight = 15.sp,
             )
         }
     }

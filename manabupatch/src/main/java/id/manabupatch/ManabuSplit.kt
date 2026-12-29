@@ -106,6 +106,9 @@ fun ManabuSplit(
         mutableStateOf(ManabuPrefs.getString(context, "gba_ds_screen_position", "left_right"))
     }
     val showLearning = patchEnabled && learningShown
+    var roiShown by remember {
+        mutableStateOf(ManabuPrefs.getBoolean(context, "roi_overlay_show", false))
+    }
 
     // Floating geometry as screen fractions, persisted.
     var fx by remember { mutableFloatStateOf(ManabuPrefs.getFloat(context, "float_x", 0.52f)) }
@@ -139,25 +142,33 @@ fun ManabuSplit(
                 "screen_position" ->
                     screenPosition =
                         ManabuPrefs.getString(context, "gba_ds_screen_position", "left_right")
+                "roi_overlay" ->
+                    roiShown = ManabuPrefs.getBoolean(context, "roi_overlay_show", false)
             }
         }
     }
 
-    // Second-screen mirror for GBA DS left/right modes (top half capture).
-    val mirrorActive = stackedDual && !showLearning &&
-        (screenPosition == "left_right" || screenPosition == "right_left")
-    var mirrorBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    // GBA DS halves mirror: the GL view cannot be cropped without
+    // displacing Alpha's floating touch controls, so the game view
+    // stays full-screen (controls float over it) and both frame
+    // halves are shown as capture mirrors for non-Up-Down modes.
+    val mirrorActive = stackedDual && screenPosition != "up_down"
+    var secondBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var gameBitmap by remember { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(mirrorActive) {
         while (mirrorActive) {
             captureFrame { bmp ->
                 if (bmp != null && bmp.height > 2) {
                     runCatching {
-                        mirrorBitmap =
+                        secondBitmap =
                             Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height / 2)
+                        gameBitmap = Bitmap.createBitmap(
+                            bmp, 0, bmp.height / 2, bmp.width, bmp.height - bmp.height / 2,
+                        )
                     }
                 }
             }
-            delay(400)
+            delay(200)
         }
     }
 
@@ -178,9 +189,13 @@ fun ManabuSplit(
                         fy = (fy + drag.y / screenH).coerceIn(0f, 1f - fh)
                     },
                     onResize = { drag ->
-                        fw = (fw + drag.x / screenW).coerceIn(0.22f, 1f - fx)
-                        fh = (fh + drag.y / screenH).coerceIn(0.22f, 1f - fy)
+                        // Corner drag scales keeping the box aspect ratio.
+                        val scale = 1f + drag.x / (fw * screenW).coerceAtLeast(1f)
+                        fw = (fw * scale).coerceIn(0.22f, 1f - fx)
+                        fh = (fh * scale).coerceIn(0.18f, 1f - fy)
                     },
+                    heightFraction = fh,
+                    onHeightChange = { fh = it.coerceIn(0.18f, 0.95f) },
                     onPinch = { zoom ->
                         fw = (fw * zoom).coerceIn(0.22f, 1f - fx)
                         fh = (fh * zoom).coerceIn(0.22f, 1f - fy)
@@ -189,7 +204,17 @@ fun ManabuSplit(
                 )
             }
             Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-                mirrorBitmap?.let { bmp ->
+                gameBitmap?.let { bmp ->
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = "Game screen",
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+                secondBitmap?.let { bmp ->
                     Image(
                         bitmap = bmp.asImageBitmap(),
                         contentDescription = "Second screen",
@@ -197,6 +222,18 @@ fun ManabuSplit(
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
+            }
+            // OCR ROI outline over the primary game area.
+            Box(
+                modifier = Modifier.fillMaxSize()
+                    .border(2.dp, Color(0xFFFFD479)),
+            ) {
+                Text(
+                    text = "AREA OCR",
+                    color = Color(0xFFFFD479),
+                    fontSize = 10.sp,
+                    modifier = Modifier.align(Alignment.TopStart),
+                )
             }
             Text(
                 text = if (stackedDual) screenPosition.uppercase() else "SECONDARY",
@@ -230,54 +267,39 @@ fun ManabuSplit(
         screenW = width.coerceAtLeast(1)
         screenH = height.coerceAtLeast(1)
 
-        // One GBA screen content rect fitted in a half-screen slot.
+        // Game view always full-screen: Alpha touch buttons float over
+        // the game in every mode, never displaced onto black.
         val aspect = profile.contentAspect
-        val slotW = width / 2
-        var contentW = slotW - 32
-        var contentH = (contentW / aspect).toInt()
-        if (contentH > height - 32) {
-            contentH = height - 32
-            contentW = (contentH * aspect).toInt()
-        }
-        val leftX = (slotW - contentW) / 2
-        val rightX = slotW + (slotW - contentW) / 2
-        val centerY = (height - contentH) / 2
-
-        var gameX = 0
-        var gameY = 0
-        var gameW = width
-        var gameH = height
-        var mirrorX = 0
-        var mirrorY = 0
-        var mirrorW = 0
-        var mirrorH = 0
-        if (stackedDual) {
-            when (screenPosition) {
-                "single" -> {
-                    // Game half only, centered and as large as fits.
-                    var w = width - 32
-                    var h = (w / aspect).toInt()
-                    if (h > height - 32) { h = height - 32; w = (h * aspect).toInt() }
-                    gameW = w; gameH = h * 2
-                    gameX = (width - w) / 2; gameY = (height - h) / 2 - h
+        var gameMirrorW = 0
+        var gameMirrorH = 0
+        var gameMirrorX = 0
+        var gameMirrorY = 0
+        var secondW = 0
+        var secondH = 0
+        var secondX = 0
+        var secondY = 0
+        if (mirrorActive) {
+            if (screenPosition == "single") {
+                var w = (width * 0.72f).toInt()
+                var h = (w / aspect).toInt()
+                if (h > height - 32) { h = height - 32; w = (h * aspect).toInt() }
+                gameMirrorW = w; gameMirrorH = h
+                gameMirrorX = (width - w) / 2; gameMirrorY = (height - h) / 2
+            } else {
+                // Two halves side by side in the center, pads stay visible.
+                var w = (width * 0.36f).toInt()
+                var h = (w / aspect).toInt()
+                if (h > height - 32) { h = height - 32; w = (h * aspect).toInt() }
+                val totalW = w * 2 + 12
+                val startX = (width - totalW) / 2
+                val y = (height - h) / 2
+                if (screenPosition == "right_left") {
+                    secondX = startX; gameMirrorX = startX + w + 12
+                } else {
+                    gameMirrorX = startX; secondX = startX + w + 12
                 }
-                "up_down" -> Unit // stock stacked frame, full view
-                "right_left" -> {
-                    gameW = contentW; gameH = contentH * 2
-                    gameX = rightX; gameY = centerY - contentH
-                    if (mirrorActive) {
-                        mirrorX = leftX; mirrorY = centerY
-                        mirrorW = contentW; mirrorH = contentH
-                    }
-                }
-                else -> { // left_right
-                    gameW = contentW; gameH = contentH * 2
-                    gameX = leftX; gameY = centerY - contentH
-                    if (mirrorActive) {
-                        mirrorX = rightX; mirrorY = centerY
-                        mirrorW = contentW; mirrorH = contentH
-                    }
-                }
+                gameMirrorW = w; gameMirrorH = h; gameMirrorY = y
+                secondW = w; secondH = h; secondY = y
             }
         }
 
@@ -286,15 +308,31 @@ fun ManabuSplit(
         val learnX = (fx * width).toInt().coerceIn(0, (width - learnW).coerceAtLeast(0))
         val learnY = (fy * height).toInt().coerceIn(0, (height - learnH).coerceAtLeast(0))
 
-        val game = measurables[0].measure(Constraints.fixed(gameW, gameH))
+        // ROI outline: focus mode = lower 55% of primary area.
+        val focusRoi = ManabuPrefs.getBoolean(context, "ocr_focus_roi", true)
+        val roiW = if (roiShown) (width * 0.72f).toInt() else 0
+        val roiFullH = (roiW / aspect).toInt().coerceAtMost(height - 32)
+        val roiH = if (roiShown) {
+            if (focusRoi) (roiFullH * 0.55f).toInt() else roiFullH
+        } else {
+            0
+        }
+        val roiX = (width - roiW) / 2
+        val roiY = (height - roiFullH) / 2 + (roiFullH - roiH)
+
+        val game = measurables[0].measure(Constraints.fixed(width, height))
         val learning = measurables[1].measure(Constraints.fixed(learnW, learnH))
-        val mirror = measurables[2].measure(Constraints.fixed(mirrorW, mirrorH))
-        val label = measurables[3].measure(Constraints(maxWidth = width, maxHeight = height))
-        val icon = measurables[4].measure(Constraints(maxWidth = width, maxHeight = height))
+        val gameMirror = measurables[2].measure(Constraints.fixed(gameMirrorW, gameMirrorH))
+        val secondMirror = measurables[3].measure(Constraints.fixed(secondW, secondH))
+        val roi = measurables[4].measure(Constraints.fixed(roiW, roiH))
+        val label = measurables[5].measure(Constraints(maxWidth = width, maxHeight = height))
+        val icon = measurables[6].measure(Constraints(maxWidth = width, maxHeight = height))
 
         layout(width, height) {
-            game.placeRelative(gameX, gameY)
-            mirror.placeRelative(mirrorX, mirrorY)
+            game.placeRelative(0, 0)
+            gameMirror.placeRelative(gameMirrorX, gameMirrorY)
+            secondMirror.placeRelative(secondX, secondY)
+            roi.placeRelative(roiX, roiY)
             learning.placeRelative(learnX, learnY)
             label.placeRelative(8, 6)
             icon.placeRelative(width - icon.width - 8, height - icon.height - 8)

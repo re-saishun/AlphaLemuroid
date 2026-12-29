@@ -60,8 +60,7 @@ private fun defaultCombo(action: String): String =
 /**
  * Patch > Learning screen settings, styled like Alpha's other settings
  * pages (card groups, Material typography): AI provider/model/key/
- * endpoint, daily quota, OCR options, Anki deck. Hotkeys live in the
- * Controller menu (ManabuHotkeySettings).
+ * endpoint, daily quota, OCR options, Anki deck, hotkeys at the bottom.
  */
 @Composable
 fun LearningSettingsScreen(modifier: Modifier = Modifier) {
@@ -163,10 +162,9 @@ fun LearningSettingsScreen(modifier: Modifier = Modifier) {
             }
             Note("Ekspor dari tab Deck di Learning Screen (CSV).")
         }
-        SettingsGroup("GBA DS") {
-            ManabuCoreSettingsSection()
+        SettingsGroup("Hotkey ManabuPatch") {
+            ManabuHotkeySettings()
         }
-        Note("Hotkey Learning diatur di Settings > Controls > Hotkey ManabuPatch.")
         }
     }
 }
