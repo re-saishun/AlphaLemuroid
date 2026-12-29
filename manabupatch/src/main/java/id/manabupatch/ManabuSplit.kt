@@ -3,21 +3,25 @@ package id.manabupatch
 import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,14 +42,22 @@ object ManabuPrefs {
 }
 
 /**
- * The single hook point into AlphaLemuroid's game screen.
+ * Primary / Secondary slot model, same concept as ManandEmu.
  *
- * Game, Learning and the re-open button are always the same three children
- * of one Layout; only their measured sizes change. This matters: switching
- * composition structure (Row <-> Column, or dropping the game branch) makes
- * Compose dispose the GLRetroView AndroidView and recreate it, and
- * AlphaLemuroid then throws "Game is not loaded" on rotation/toggle.
- * Keeping node identity stable lets the core surface survive.
+ * Dual-screen systems (NDS, 3DS): the core is forced to a left/right frame
+ * layout, so the top screen lands exactly in the Primary slot and the
+ * bottom screen exactly in the Secondary slot. Learning occupies the
+ * Secondary slot itself, replacing the bottom screen; the tiny change icon
+ * in the Secondary slot's bottom-right corner swaps bottom screen and
+ * Learning back and forth. Primary never changes.
+ *
+ * Single-screen systems (GBA and friends): game in Primary, Learning in
+ * Secondary; the change icon hides/shows Learning.
+ *
+ * Game, Learning, label and icon are always the same children of one
+ * Layout; only measured sizes change. Switching composition structure
+ * would dispose the GLRetroView AndroidView and AlphaLemuroid then throws
+ * "Game is not loaded" on rotation/toggle.
  */
 @Composable
 fun ManabuSplit(
@@ -59,9 +71,17 @@ fun ManabuSplit(
     }
 
     val context = LocalContext.current
-    var enabled by remember(systemId) { mutableStateOf(ManabuPrefs.isEnabled(context)) }
+    var patchEnabled by remember(systemId) {
+        mutableStateOf(ManabuPrefs.isEnabled(context))
+    }
+    // Dual: start on the real bottom screen. Single: start on Learning.
+    var learningShown by remember(systemId) {
+        mutableStateOf(!profile.coreHasSecondScreen)
+    }
     val landscape =
         LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val sideBySide = profile.coreHasSecondScreen || landscape
+    val showLearning = patchEnabled && learningShown
 
     Layout(
         modifier = Modifier.fillMaxSize().background(Color.Black),
@@ -72,66 +92,90 @@ fun ManabuSplit(
                     profile = profile,
                     onDisable = {
                         ManabuPrefs.setEnabled(context, false)
-                        enabled = false
+                        patchEnabled = false
                     },
                 )
             }
-            Box(modifier = Modifier.padding(8.dp)) {
-                Button(
-                    onClick = {
-                        ManabuPrefs.setEnabled(context, true)
-                        enabled = true
-                    },
-                ) {
-                    Text(text = "Manabu", fontSize = 11.sp)
-                }
+            Text(
+                text = "SECONDARY",
+                color = Color(0xB381C784),
+                fontSize = 9.sp,
+                fontFamily = FontFamily.Monospace,
+                modifier = Modifier.padding(start = 6.dp, top = 4.dp),
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .size(22.dp)
+                        .background(Color(0xB31B5E20))
+                        .border(1.dp, Color(0xFF66BB6A))
+                        .clickable {
+                            if (!patchEnabled) {
+                                ManabuPrefs.setEnabled(context, true)
+                                patchEnabled = true
+                                learningShown = true
+                            } else {
+                                learningShown = !learningShown
+                            }
+                        },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "⇄",
+                    color = Color(0xFFE8F5E9),
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                )
             }
         },
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val height = constraints.maxHeight
-        val gameConstraints: Constraints
-        val learningConstraints: Constraints
-        val learningX: Int
-        val learningY: Int
-        when {
-            !enabled -> {
-                gameConstraints = Constraints.fixed(width, height)
-                learningConstraints = Constraints.fixed(0, 0)
-                learningX = width
-                learningY = 0
-            }
-            landscape -> {
-                val half = width / 2
-                gameConstraints = Constraints.fixed(half, height)
-                learningConstraints = Constraints.fixed(width - half, height)
-                learningX = half
-                learningY = 0
-            }
-            else -> {
-                val gameHeight = height * 55 / 100
-                gameConstraints = Constraints.fixed(width, gameHeight)
-                learningConstraints = Constraints.fixed(width, height - gameHeight)
-                learningX = 0
-                learningY = gameHeight
-            }
+
+        // Secondary slot rectangle.
+        val secX: Int
+        val secY: Int
+        val secW: Int
+        val secH: Int
+        if (sideBySide) {
+            secX = width / 2
+            secY = 0
+            secW = width - secX
+            secH = height
+        } else {
+            secX = 0
+            secY = height * 55 / 100
+            secW = width
+            secH = height - secY
         }
+
+        val gameConstraints =
+            when {
+                profile.coreHasSecondScreen || !showLearning ->
+                    Constraints.fixed(width, height)
+                sideBySide -> Constraints.fixed(secX, height)
+                else -> Constraints.fixed(width, secY)
+            }
+        val learningConstraints =
+            if (showLearning) {
+                Constraints.fixed(secW, secH)
+            } else {
+                Constraints.fixed(0, 0)
+            }
+
         val game = measurables[0].measure(gameConstraints)
         val learning = measurables[1].measure(learningConstraints)
-        val button =
-            measurables[2].measure(
-                if (enabled) {
-                    Constraints.fixed(0, 0)
-                } else {
-                    Constraints(maxWidth = width, maxHeight = height)
-                },
-            )
+        val label = measurables[2].measure(Constraints(maxWidth = secW, maxHeight = secH))
+        val icon = measurables[3].measure(Constraints(maxWidth = secW, maxHeight = secH))
+
         layout(width, height) {
             game.placeRelative(0, 0)
-            learning.placeRelative(learningX, learningY)
-            if (!enabled) {
-                button.placeRelative(width - button.width, 0)
-            }
+            learning.placeRelative(secX, secY)
+            label.placeRelative(secX, secY)
+            icon.placeRelative(
+                secX + secW - icon.width - 4,
+                secY + secH - icon.height - 4,
+            )
         }
     }
 }

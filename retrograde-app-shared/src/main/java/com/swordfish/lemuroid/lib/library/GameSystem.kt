@@ -1317,6 +1317,12 @@ data class GameSystem(
                                         R.string.setting_desmume_frameskip,
                                     ),
                                 ),
+                            // ManabuPatch: left/right frame so top screen = Primary slot,
+                            // bottom screen = Secondary slot (Learning replaces it).
+                            fixedSettings =
+                                listOf(
+                                    CoreVariable("desmume_screens_layout", "left/right"),
+                                ),
                             defaultSettings =
                                 listOf(
                                     CoreVariable("desmume_pointer_type", "touch"),
@@ -1400,6 +1406,12 @@ data class GameSystem(
                                         "melonds_firmware_language",
                                         R.string.setting_melonds_firmware_language,
                                     ),
+                                ),
+                            // ManabuPatch: left/right frame so top screen = Primary slot,
+                            // bottom screen = Secondary slot (Learning replaces it).
+                            fixedSettings =
+                                listOf(
+                                    CoreVariable("melonds_screen_layout1", "left-right"),
                                 ),
                             defaultSettings =
                                 listOf(

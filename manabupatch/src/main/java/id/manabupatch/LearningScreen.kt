@@ -1,6 +1,8 @@
 package id.manabupatch
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,15 +22,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private enum class LearningTab(val label: String) {
-    CURRENT("Current"),
-    HISTORY("History"),
-    DECK("Deck"),
-    SETTINGS("Settings"),
+    CURRENT("⌂ Current"),
+    HISTORY("▤ History"),
+    DECK("▦ Deck"),
+    SETTINGS("⚙ Settings"),
 }
 
 /**
@@ -50,7 +53,8 @@ fun LearningScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Color(0xFF101418))
+                .background(Color(0xFF0B0F0C))
+                .border(2.dp, Color(0xFF2E7D32))
                 .padding(12.dp),
     ) {
         Row(
@@ -62,6 +66,7 @@ fun LearningScreen(
                 color = Color(0xFF8FE388),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
             )
             Text(
                 text = profile.systemId.uppercase(),
@@ -103,16 +108,15 @@ fun LearningScreen(
                 Text(
                     text =
                         if (profile.coreHasSecondScreen) {
-                            "Sistem dual-screen terdeteksi. Layar game di slot " +
-                                "sebelah, Learning di sini."
+                            "Learning menempati slot Secondary, menggantikan layar bawah. Ikon ⇄ di pojok kanan bawah untuk kembali."
                         } else {
-                            "Game di slot sebelah, Learning di sini."
+                            "Game di Primary, Learning di Secondary. Ikon ⇄ di pojok kanan bawah untuk menyembunyikan."
                         },
                     color = Color(0xFFC7D0DA),
                     fontSize = 13.sp,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = { status = "OCR dari frame game: milestone berikutnya." }) {
+                Button(shape = RoundedCornerShape(0.dp), onClick = { status = "OCR dari frame game: milestone berikutnya." }) {
                     Text(text = "Scan teks")
                 }
                 status?.let {
@@ -149,7 +153,7 @@ fun LearningScreen(
                     fontSize = 13.sp,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = onDisable) {
+                Button(shape = RoundedCornerShape(0.dp), onClick = onDisable) {
                     Text(text = "Matikan ManabuPatch")
                 }
             }
@@ -157,7 +161,7 @@ fun LearningScreen(
 
         Spacer(modifier = Modifier.weight(1f))
         Text(
-            text = "ManabuPatch M2.1",
+            text = "ManabuPatch M2.2",
             color = Color(0xFF5C6B7A),
             fontSize = 11.sp,
             style = MaterialTheme.typography.bodySmall,
