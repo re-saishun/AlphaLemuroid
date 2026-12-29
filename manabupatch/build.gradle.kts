@@ -35,4 +35,5 @@ dependencies {
     implementation(deps.libs.kotlinxCoroutinesAndroid)
     // Bundled offline Japanese OCR for the Learning Screen.
     implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+    implementation("com.google.mlkit:common:18.11.0")
 }

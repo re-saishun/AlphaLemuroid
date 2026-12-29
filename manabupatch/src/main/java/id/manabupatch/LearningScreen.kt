@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.res.fontResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -44,7 +43,7 @@ private val PixelPanel = Color(0xFF101A11)
 
 @Composable
 private fun pixelFont(): FontFamily =
-    FontFamily(Font(fontResource(R.font.press_start_2p)))
+    FontFamily(Font(R.font.press_start_2p))
 
 private enum class LearningTab(val label: String) {
     CURRENT("⌂ Current"),
