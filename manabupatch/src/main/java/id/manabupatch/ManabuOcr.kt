@@ -3,7 +3,7 @@ package id.manabupatch
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.Base64
-import com.google.mlkit.common.MlKitContext
+import com.google.mlkit.common.sdkinternal.MlKitContext
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
