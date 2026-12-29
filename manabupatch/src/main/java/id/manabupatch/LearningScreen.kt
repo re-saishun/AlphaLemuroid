@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -101,6 +102,12 @@ fun LearningScreen(
     var floatOpacity by remember {
         mutableFloatStateOf(ManabuPrefs.getFloat(context, "float_opacity", 0.92f))
     }
+    var rounded by remember {
+        mutableStateOf(ManabuPrefs.getBoolean(context, "float_rounded", true))
+    }
+    // 0 = belum scan (tanpa warna), 1 = sukses (hijau), 2 = gagal (merah)
+    var scanState by remember { mutableStateOf(0) }
+    val corner = if (rounded) 14.dp else 0.dp
 
     fun scan() {
         if (scanning) return
@@ -109,12 +116,14 @@ fun LearningScreen(
         captureFrame { bitmap ->
             if (bitmap == null) {
                 scanning = false
+                scanState = 2
                 status = "Gagal mengambil frame game."
                 return@captureFrame
             }
             scope.launch {
                 runCatching { ManabuOcr.scan(context, bitmap) }
                     .onSuccess { scanResult ->
+                        scanState = if (scanResult.sourceText.isNotBlank()) 1 else 2
                         result = scanResult
                         selected = null
                         status = scanResult.note
@@ -129,7 +138,7 @@ fun LearningScreen(
                             history = ManabuOcr.loadEntries(context, "history_json")
                         }
                     }
-                    .onFailure { status = "OCR gagal: ${it.message}" }
+                    .onFailure { scanState = 2; status = "OCR gagal: ${it.message}" }
                 scanning = false
             }
         }
@@ -148,8 +157,11 @@ fun LearningScreen(
 
     Box(
         modifier = Modifier.fillMaxSize()
-            .background(CalmBg.copy(alpha = floatOpacity.coerceIn(0.25f, 1f)), RoundedCornerShape(14.dp))
-            .border(1.dp, CalmAccent.copy(alpha = 0.55f), RoundedCornerShape(14.dp)),
+            .background(
+                CalmBg.copy(alpha = floatOpacity.coerceIn(0.25f, 1f)),
+                RoundedCornerShape(corner),
+            )
+            .border(1.dp, CalmAccent.copy(alpha = 0.55f), RoundedCornerShape(corner)),
     ) {
         Column(modifier = Modifier.fillMaxSize().padding((10 * sc).dp)) {
             // Drag header: distinct accent band, one drag gesture only
@@ -165,10 +177,36 @@ fun LearningScreen(
                         ) { change, drag -> change.consume(); onDrag(drag) }
                     }
                     .padding(horizontal = 10.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("⠿⠿ MANABUPATCH ⠿⠿", color = CalmText, fontSize = 10.sp, fontFamily = pixelFont())
+                Text(
+                    "⠿⠿ MANABUPATCH ⠿⠿", color = CalmText, fontSize = 10.sp,
+                    fontFamily = pixelFont(), modifier = Modifier.weight(1f),
+                )
+                // Indikator scan: abu = belum, hijau = sukses, merah = gagal.
+                Box(
+                    modifier = Modifier.size(8.dp).background(
+                        when (scanState) {
+                            1 -> Color(0xFF4CAF82)
+                            2 -> Color(0xFFE05252)
+                            else -> Color(0xFF5A6B62)
+                        },
+                        androidx.compose.foundation.shape.CircleShape,
+                    ),
+                )
+                Spacer(Modifier.size(6.dp))
+                Box(
+                    modifier = Modifier
+                        .background(CalmAccent, RoundedCornerShape(6.dp))
+                        .clickable(enabled = !scanning) { tab = LearningTab.CURRENT; scan() }
+                        .padding(horizontal = 7.dp, vertical = 3.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        if (scanning) "…" else "⌖",
+                        color = CalmBg, fontSize = 12.sp, fontFamily = pixelFont(),
+                    )
+                }
             }
             Spacer(Modifier.height(6.dp))
             Row(
@@ -201,15 +239,10 @@ fun LearningScreen(
             ) {
                 when (tab) {
                     LearningTab.CURRENT -> {
-                        Button(
-                            onClick = { scan() }, enabled = !scanning,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = CalmAccent, contentColor = CalmBg,
-                            ),
-                        ) {
-                            Text(if (scanning) "Memindai…" else "Scan teks", fontSize = (6 * sc).sp, fontFamily = pixelFont())
+                        if (result == null && status == null) {
+                            BodyText("Ketuk ikon ⌖ di header untuk scan teks.", sc)
                         }
-                        status?.let {
+                        status?.takeIf { it.isNotBlank() }?.let {
                             Spacer(Modifier.height(4.dp))
                             Text(it, color = CalmDim, fontSize = (5.5f * sc).sp, fontFamily = pixelFont(), lineHeight = (9 * sc).sp)
                         }
@@ -228,18 +261,33 @@ fun LearningScreen(
                                     ) {
                                         r.tokens.forEach { token ->
                                             Column(
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                                modifier = Modifier.clickable { selected = token },
+                                                horizontalAlignment =
+                                                    Alignment.CenterHorizontally,
+                                                modifier = Modifier
+                                                    .width(
+                                                        androidx.compose.foundation.layout
+                                                            .IntrinsicSize.Max,
+                                                    )
+                                                    .clickable { selected = token },
                                             ) {
                                                 Text(
                                                     token.reading, color = CalmDim,
-                                                    fontSize = (6 * sc).sp, maxLines = 1,
-                                                    fontFamily = pixelFont(),
+                                                    fontSize = (8 * sc).sp, maxLines = 1,
+                                                    softWrap = false,
+                                                    textAlign = androidx.compose.ui.text
+                                                        .style.TextAlign.Center,
+                                                    fontFamily = jpPixelFont(),
+                                                    modifier = Modifier.fillMaxWidth(),
                                                 )
                                                 Text(
                                                     token.surface, color = CalmText,
-                                                    fontSize = (20 * sc).sp, fontFamily = jpPixelFont(),
-                                                    textDecoration = TextDecoration.Underline,
+                                                    fontSize = (20 * sc).sp,
+                                                    fontFamily = jpPixelFont(),
+                                                    textDecoration =
+                                                        TextDecoration.Underline,
+                                                    textAlign = androidx.compose.ui.text
+                                                        .style.TextAlign.Center,
+                                                    modifier = Modifier.fillMaxWidth(),
                                                 )
                                             }
                                         }
@@ -309,24 +357,42 @@ fun LearningScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             BodyText("Opacity", sc)
-                            androidx.compose.material3.Slider(
-                                value = floatOpacity,
-                                onValueChange = {
-                                    floatOpacity = it
-                                    ManabuPrefs.setFloat(context, "float_opacity", it)
-                                },
-                                valueRange = 0.25f..1f,
-                            )
+                            SmallSlider(floatOpacity, 0.25f..1f, sc) {
+                                floatOpacity = it
+                                ManabuPrefs.setFloat(context, "float_opacity", it)
+                            }
                         }
                         }
                         Spacer(Modifier.height(14.dp))
                         BodyText("Tinggi kotak Learning:", sc)
-                        androidx.compose.material3.Slider(
-                            value = heightFraction,
-                            onValueChange = onHeightChange,
-                            valueRange = 0.18f..0.95f,
-                            onValueChangeFinished = onGestureEnd,
+                        SmallSlider(
+                            heightFraction, 0.18f..0.95f, sc,
+                            onFinished = onGestureEnd, onChange = onHeightChange,
                         )
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.clickable {
+                                rounded = !rounded
+                                ManabuPrefs.setBoolean(context, "float_rounded", rounded)
+                            },
+                        ) {
+                            androidx.compose.material3.Checkbox(
+                                checked = rounded,
+                                onCheckedChange = {
+                                    rounded = it
+                                    ManabuPrefs.setBoolean(context, "float_rounded", it)
+                                },
+                                colors = androidx.compose.material3.CheckboxDefaults.colors(
+                                    checkedColor = CalmAccent,
+                                    uncheckedColor = CalmDim,
+                                    checkmarkColor = CalmBg,
+                                ),
+                                modifier = Modifier.size((20 * sc).dp),
+                            )
+                            Spacer(Modifier.size(6.dp))
+                            BodyText("Sudut melengkung (rounded)", sc)
+                        }
                         BodyText(
                             "Slider hanya mengubah tinggi (isi bisa discroll). " +
                                 "Tarik pojok kanan bawah untuk ubah ukuran ikut aspek.",
@@ -346,13 +412,13 @@ fun LearningScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth(0.88f)
-                        .background(CalmPanel, RoundedCornerShape(16.dp))
-                        .border(1.dp, CalmAccent.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                    modifier = Modifier.fillMaxWidth(0.72f)
+                        .background(CalmPanel, RoundedCornerShape(corner))
+                        .border(1.dp, CalmAccent.copy(alpha = 0.5f), RoundedCornerShape(corner))
                         .clickable { }
-                        .padding(16.dp),
+                        .padding((12 * sc).dp),
                 ) {
-                    Text(token.surface, color = CalmText, fontSize = (28 * sc).sp, fontFamily = jpPixelFont())
+                    Text(token.surface, color = CalmText, fontSize = (22 * sc).sp, fontFamily = jpPixelFont())
                     if (token.reading.isNotBlank()) {
                         Text(token.reading, color = CalmAccent, fontSize = (8 * sc).sp, fontFamily = pixelFont())
                     }
@@ -363,14 +429,14 @@ fun LearningScreen(
                         Spacer(Modifier.height(6.dp))
                         Text("Bentuk dasar: ${token.baseForm}", color = CalmDim, fontSize = (6 * sc).sp, fontFamily = pixelFont(), lineHeight = (9 * sc).sp)
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(4.dp))
                     Text("Arti", color = CalmAccent, fontSize = (7 * sc).sp, fontFamily = pixelFont())
                     Text(
                         token.meaning.ifBlank { "(offline: arti belum ada, isi API key)" },
                         color = CalmText, fontSize = (7.5f * sc).sp, fontFamily = pixelFont(),
                         lineHeight = (11 * sc).sp,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
@@ -488,4 +554,43 @@ private fun EntryRow(title: String, subtitle: String, onClick: () -> Unit) {
         }
     }
     Spacer(Modifier.height(4.dp))
+}
+
+/** Slider kecil yang ikut auto-scale kotak floating. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun SmallSlider(
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    sc: Float,
+    onFinished: () -> Unit = {},
+    onChange: (Float) -> Unit,
+) {
+    androidx.compose.material3.Slider(
+        value = value,
+        onValueChange = onChange,
+        valueRange = range,
+        onValueChangeFinished = onFinished,
+        modifier = Modifier.fillMaxWidth().height((24 * sc).dp),
+        thumb = {
+            Box(
+                modifier = Modifier.size((12 * sc).dp).background(
+                    CalmAccent, androidx.compose.foundation.shape.CircleShape,
+                ),
+            )
+        },
+        track = { state ->
+            val fraction = (state.value - range.start) / (range.endInclusive - range.start)
+            Box(
+                modifier = Modifier.fillMaxWidth().height((3 * sc).dp)
+                    .background(CalmPanel, RoundedCornerShape(2.dp)),
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f))
+                        .height((3 * sc).dp)
+                        .background(CalmAccent, RoundedCornerShape(2.dp)),
+                )
+            }
+        },
+    )
 }

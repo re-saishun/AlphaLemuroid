@@ -77,6 +77,7 @@ fun BaseGameScreen(
                 systemId = viewModel.gameForLoading.systemId,
                 coreId = viewModel.manabuCoreId,
                 captureFrame = viewModel::manabuCaptureFrame,
+                gameTitle = viewModel.gameForLoading.displayName(),
             ) {
                 gameScreen(viewModel)
             }

@@ -2,6 +2,8 @@ package id.manabupatch
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.util.Base64
 import com.google.mlkit.common.MlKit
 import com.google.mlkit.vision.common.InputImage
@@ -41,7 +43,10 @@ object ManabuOcr {
         val prepared = prepare(context, frame)
         val provider = ManabuPrefs.getString(context, "ai_provider", "Gemini")
         val apiKey = ManabuPrefs.getString(context, "ai_api_key", "")
-        val offlineText = recognizeOffline(context, prepared)
+        // Retro pixel text: ML Kit on upscaled original AND on a
+        // thresholded variant; keep whichever reads more Japanese.
+        val offlineText = bestOfflineText(context, prepared)
+        ManabuBridge.lastOfflineText = offlineText
 
         if (provider.startsWith("Offline") || apiKey.isBlank()) {
             val note =
@@ -72,6 +77,32 @@ object ManabuOcr {
                 offlineTokens(offlineText),
             )
         }
+    }
+
+    /** System prompt: base + game/console info + OCR hint + custom prompt. */
+    private fun buildPrompt(context: Context, offlineText: String): String {
+        val sb = StringBuilder()
+        sb.append(
+            "Kamu penerjemah game retro Jepang ke Indonesia. " +
+                "Baca teks Jepang berfont pixel pada gambar/teks dengan sangat teliti, " +
+                "persis seperti tertulis, jangan mengarang. ",
+        )
+        if (ManabuBridge.gameTitle.isNotBlank()) {
+            sb.append("Game: ").append(ManabuBridge.gameTitle).append(". ")
+        }
+        if (ManabuBridge.systemName.isNotBlank()) {
+            sb.append("Konsol/sistem: ").append(ManabuBridge.systemName).append(". ")
+        }
+        if (offlineText.isNotBlank()) {
+            sb.append("Hasil OCR awal (mungkin ada salah baca, koreksi dari gambar): ")
+                .append(offlineText).append(" ")
+        }
+        val custom = ManabuPrefs.getString(context, "ai_custom_prompt", "")
+        if (custom.isNotBlank()) {
+            sb.append("Instruksi tambahan pengguna: ").append(custom).append(" ")
+        }
+        sb.append(JSON_PROMPT)
+        return sb.toString()
     }
 
     private const val JSON_PROMPT =
@@ -108,12 +139,12 @@ object ManabuOcr {
                 return ScanResult(
                     sourceText = o.optString("source_text").ifBlank { offlineText },
                     translation = o.optString("full_translation"),
-                    note = "AI: $provider",
+                    note = "",
                     tokens = tokens.ifEmpty { offlineTokens(offlineText) },
                 )
             }
         }
-        return ScanResult(offlineText, raw, "AI: $provider (bukan JSON)", offlineTokens(offlineText))
+        return ScanResult(offlineText, raw, "", offlineTokens(offlineText))
     }
 
     private fun prepare(context: Context, frame: Bitmap): Bitmap {
@@ -130,13 +161,74 @@ object ManabuOcr {
             val h = (fh * bmp.height).toInt().coerceIn(1, bmp.height - y)
             bmp = Bitmap.createBitmap(bmp, x, y, w, h)
         }
-        // Pixel text reads better upscaled; nearest-neighbour keeps edges hard.
-        val scale = if (bmp.width < 900) 2 else 1
+        // Pixel text reads better big: upscale to ~1600px wide
+        // (max 4x), nearest-neighbour keeps pixel edges hard.
+        val scale = (1600 / bmp.width.coerceAtLeast(1)).coerceIn(1, 4)
         return if (scale > 1) {
             Bitmap.createScaledBitmap(bmp, bmp.width * scale, bmp.height * scale, false)
         } else {
             bmp
         }
+    }
+
+    private suspend fun bestOfflineText(context: Context, bitmap: Bitmap): String {
+        val plain = runCatching { recognizeOffline(context, bitmap) }.getOrDefault("")
+        val processed = runCatching { threshold(bitmap) }.getOrNull()
+        val second = if (processed != null) {
+            runCatching { recognizeOffline(context, processed) }.getOrDefault("")
+        } else {
+            ""
+        }
+        fun score(t: String) = t.count { it.code in 0x3040..0x30FF || it.code in 0x4E00..0x9FFF } * 2 +
+            t.count { !it.isWhitespace() }
+        return if (score(second) > score(plain)) second else plain
+    }
+
+    /** Grayscale + adaptive threshold + white padding for pixel fonts. */
+    private fun threshold(src: Bitmap): Bitmap {
+        val w = src.width
+        val h = src.height
+        val px = IntArray(w * h)
+        src.getPixels(px, 0, w, 0, 0, w, h)
+        val gray = IntArray(w * h)
+        for (i in px.indices) {
+            val c = px[i]
+            gray[i] = (Color.red(c) * 299 + Color.green(c) * 587 + Color.blue(c) * 114) / 1000
+        }
+        // Integral image for local mean.
+        val integral = LongArray((w + 1) * (h + 1))
+        for (y in 0 until h) {
+            var rowSum = 0L
+            for (x in 0 until w) {
+                rowSum += gray[y * w + x]
+                integral[(y + 1) * (w + 1) + x + 1] =
+                    integral[y * (w + 1) + x + 1] + rowSum
+            }
+        }
+        val radius = 16
+        val out = IntArray(w * h)
+        for (y in 0 until h) {
+            val y0 = (y - radius).coerceAtLeast(0)
+            val y1 = (y + radius).coerceAtMost(h - 1)
+            for (x in 0 until w) {
+                val x0 = (x - radius).coerceAtLeast(0)
+                val x1 = (x + radius).coerceAtMost(w - 1)
+                val sum = integral[(y1 + 1) * (w + 1) + x1 + 1] -
+                    integral[y0 * (w + 1) + x1 + 1] -
+                    integral[(y1 + 1) * (w + 1) + x0] +
+                    integral[y0 * (w + 1) + x0]
+                val mean = sum / ((x1 - x0 + 1) * (y1 - y0 + 1))
+                out[y * w + x] =
+                    if (gray[y * w + x] < mean - 12) Color.BLACK else Color.WHITE
+            }
+        }
+        val bw = Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
+        val pad = 24
+        val padded = Bitmap.createBitmap(w + pad * 2, h + pad * 2, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(padded)
+        canvas.drawColor(Color.WHITE)
+        canvas.drawBitmap(bw, pad.toFloat(), pad.toFloat(), null)
+        return padded
     }
 
     private suspend fun recognizeOffline(context: Context, bitmap: Bitmap): String =
@@ -192,7 +284,7 @@ object ManabuOcr {
                                 .put(
                                     JSONObject().put(
                                         "text",
-                                        JSON_PROMPT + " Baca teks Jepang pada gambar game ini.",
+                                        buildPrompt(context, ManabuBridge.lastOfflineText),
                                     ),
                                 )
                                 .put(
@@ -239,7 +331,7 @@ object ManabuOcr {
                                 .put("role", "user")
                                 .put(
                                     "content",
-                                    JSON_PROMPT + "\nTeks Jepang dari game:\n$text",
+                                    buildPrompt(context, text) + "\nTeks Jepang dari game:\n$text",
                                 ),
                         ),
                     )

@@ -1,7 +1,11 @@
 package id.manabupatch
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.view.KeyEvent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 
@@ -14,6 +18,22 @@ object ManabuBridge {
     val events: SharedFlow<String> = _events
 
     fun emit(event: String) { _events.tryEmit(event) }
+
+    // Current game info for the AI prompt, set by the game-screen hook.
+    var gameTitle: String = ""
+    var systemName: String = ""
+    var lastOfflineText: String = ""
+
+    // GBA DS mirror state, drawn by ManabuMirrorLayer inside Alpha's
+    // game screen (above the GL view, below the touch pads) so the
+    // floating controller buttons always render on top.
+    var mirrorActive by mutableStateOf(false)
+    var mirrorMode by mutableStateOf("left_right")
+    var mirrorSingleHack by mutableStateOf(false)
+    var mirrorWidescreen by mutableStateOf(false)
+    var mirrorAspect by mutableStateOf(1.5f)
+    var mirrorGame by mutableStateOf<Bitmap?>(null)
+    var mirrorSecond by mutableStateOf<Bitmap?>(null)
 
     private val pressed = mutableSetOf<Int>()
 

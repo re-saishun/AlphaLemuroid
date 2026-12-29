@@ -93,6 +93,7 @@ fun ManabuSplit(
     systemId: String?,
     coreId: String? = null,
     captureFrame: ((Bitmap?) -> Unit) -> Unit = { it(null) },
+    gameTitle: String = "",
     gameContent: @Composable () -> Unit,
 ) {
     val profile = remember(systemId) { ManabuProfiles.forSystem(systemId) }
@@ -178,21 +179,34 @@ fun ManabuSplit(
         }
     }
 
-    // GBA DS halves mirror: the GL view cannot be cropped without
-    // displacing Alpha's floating touch controls, so the game view
-    // stays full-screen (controls float over it) and both frame
-    // halves are shown as capture mirrors for non-Up-Down modes.
+    // GBA DS halves mirror: drawn by ManabuMirrorLayer inside Alpha's
+    // game screen, above the GL view but below the touch pads, so the
+    // floating controller buttons always stay on top and no stock
+    // stacked-frame strip can show behind the halves.
     val mirrorActive = stackedDual && (screenPosition != "up_down" || singleHack)
-    var secondBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var gameBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(gameTitle, systemId) {
+        ManabuBridge.gameTitle = gameTitle
+        ManabuBridge.systemName = systemId.orEmpty()
+    }
+    LaunchedEffect(mirrorActive, screenPosition, singleHack, widescreenHack) {
+        ManabuBridge.mirrorActive = mirrorActive
+        ManabuBridge.mirrorMode = screenPosition
+        ManabuBridge.mirrorSingleHack = singleHack
+        ManabuBridge.mirrorWidescreen = widescreenHack
+        ManabuBridge.mirrorAspect = profile.contentAspect
+        if (!mirrorActive) {
+            ManabuBridge.mirrorGame = null
+            ManabuBridge.mirrorSecond = null
+        }
+    }
     LaunchedEffect(mirrorActive) {
         while (mirrorActive) {
             captureFrame { bmp ->
                 if (bmp != null && bmp.height > 2) {
                     runCatching {
-                        secondBitmap =
+                        ManabuBridge.mirrorSecond =
                             Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height / 2)
-                        gameBitmap = Bitmap.createBitmap(
+                        ManabuBridge.mirrorGame = Bitmap.createBitmap(
                             bmp, 0, bmp.height / 2, bmp.width, bmp.height - bmp.height / 2,
                         )
                     }
@@ -206,10 +220,8 @@ fun ManabuSplit(
         modifier = Modifier.fillMaxSize().background(Color.Black),
         content = {
             Box(modifier = Modifier.fillMaxSize()) { gameContent() }
-            // Black cover over the stock stacked frame area so no
-            // duplicate Up-Down ghost shows behind the mirrors.
-            // Touch pads sit outside this rect and stay visible.
-            Box(modifier = Modifier.fillMaxSize().background(Color.Black))
+            // Placeholder: cover+mirrors live in ManabuMirrorLayer.
+            Box(modifier = Modifier.fillMaxSize())
             Box(modifier = Modifier.fillMaxSize()) {
                 LearningScreen(
                     profile = profile,
@@ -238,26 +250,8 @@ fun ManabuSplit(
                     onGestureEnd = { persistFloat() },
                 )
             }
-            Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-                gameBitmap?.let { bmp ->
-                    Image(
-                        bitmap = bmp.asImageBitmap(),
-                        contentDescription = "Game screen",
-                        contentScale = ContentScale.FillBounds,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-            }
-            Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-                secondBitmap?.let { bmp ->
-                    Image(
-                        bitmap = bmp.asImageBitmap(),
-                        contentDescription = "Second screen",
-                        contentScale = ContentScale.FillBounds,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-            }
+            Box(modifier = Modifier.fillMaxSize())
+            Box(modifier = Modifier.fillMaxSize())
             // Focus OCR rectangle: drag to move, corner to resize.
             Box(
                 modifier = Modifier.fillMaxSize()
@@ -338,54 +332,6 @@ fun ManabuSplit(
         screenW = width.coerceAtLeast(1)
         screenH = height.coerceAtLeast(1)
 
-        // Game view always full-screen: Alpha touch buttons float over
-        // the game in every mode, never displaced onto black.
-        val aspect = profile.contentAspect
-        var gameMirrorW = 0
-        var gameMirrorH = 0
-        var gameMirrorX = 0
-        var gameMirrorY = 0
-        var secondW = 0
-        var secondH = 0
-        var secondX = 0
-        var secondY = 0
-        var coverW = 0
-        var coverX = 0
-        if (mirrorActive) {
-            // Stock stacked frame rect (aspect/2), covered black.
-            coverW = (height * aspect / 2f).toInt().coerceAtMost(width)
-            coverX = (width - coverW) / 2
-            if (screenPosition == "single" || singleHack) {
-                // Clean single screen, as large as aspect allows.
-                var h = height
-                var w = (h * aspect).toInt()
-                if (w > width) { w = width; h = (w / aspect).toInt() }
-                gameMirrorW = w; gameMirrorH = h
-                gameMirrorX = (width - w) / 2; gameMirrorY = (height - h) / 2
-            } else {
-                var w = (width * 0.44f).toInt()
-                var h = (w / aspect).toInt()
-                if (h > height - 16) { h = height - 16; w = (h * aspect).toInt() }
-                val y = (height - h) / 2
-                val leftX: Int
-                val rightX: Int
-                if (widescreenHack) {
-                    // Push to far edges, aspect kept (no stretch).
-                    leftX = 0; rightX = width - w
-                } else {
-                    val totalW = w * 2 + 12
-                    leftX = (width - totalW) / 2; rightX = leftX + w + 12
-                }
-                if (screenPosition == "right_left") {
-                    secondX = leftX; gameMirrorX = rightX
-                } else {
-                    gameMirrorX = leftX; secondX = rightX
-                }
-                gameMirrorW = w; gameMirrorH = h; gameMirrorY = y
-                secondW = w; secondH = h; secondY = y
-            }
-        }
-
         val learnW = if (showLearning) (fw * width).toInt().coerceAtLeast(1) else 0
         val learnH = if (showLearning) (fh * height).toInt().coerceAtLeast(1) else 0
         val learnX = (fx * width).toInt().coerceIn(0, (width - learnW).coerceAtLeast(0))
@@ -397,25 +343,90 @@ fun ManabuSplit(
         val roiPxY = (roiY * height).toInt()
 
         val game = measurables[0].measure(Constraints.fixed(width, height))
-        val cover = measurables[1].measure(
-            Constraints.fixed(if (mirrorActive) coverW else 0, if (mirrorActive) height else 0),
-        )
+        val cover = measurables[1].measure(Constraints.fixed(0, 0))
         val learning = measurables[2].measure(Constraints.fixed(learnW, learnH))
-        val gameMirror = measurables[3].measure(Constraints.fixed(gameMirrorW, gameMirrorH))
-        val secondMirror = measurables[4].measure(Constraints.fixed(secondW, secondH))
+        val gameMirror = measurables[3].measure(Constraints.fixed(0, 0))
+        val secondMirror = measurables[4].measure(Constraints.fixed(0, 0))
         val roi = measurables[5].measure(Constraints.fixed(roiPxW, roiPxH))
         val label = measurables[6].measure(Constraints(maxWidth = width, maxHeight = height))
         val icon = measurables[7].measure(Constraints(maxWidth = width, maxHeight = height))
 
         layout(width, height) {
             game.placeRelative(0, 0)
-            cover.placeRelative(coverX, 0)
-            gameMirror.placeRelative(gameMirrorX, gameMirrorY)
-            secondMirror.placeRelative(secondX, secondY)
+            cover.placeRelative(0, 0)
+            gameMirror.placeRelative(0, 0)
+            secondMirror.placeRelative(0, 0)
             roi.placeRelative(roiPxX, roiPxY)
             learning.placeRelative(learnX, learnY)
             label.placeRelative(8, 6)
             icon.placeRelative(width - icon.width - 8, height - icon.height - 8)
+        }
+    }
+}
+
+/**
+ * GBA DS halves, hooked into Alpha's MobileGameScreen between the GL
+ * view and the touch pads: full black cover kills every stray strip
+ * of the stock stacked frame, halves sit side by side (or single),
+ * and Alpha's floating controller buttons draw on top of this.
+ */
+@Composable
+fun ManabuMirrorLayer() {
+    if (!ManabuBridge.mirrorActive) return
+    val aspect = ManabuBridge.mirrorAspect
+    val mode = ManabuBridge.mirrorMode
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().background(Color.Black),
+    ) {
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val rects = mutableListOf<Triple<Bitmap?, IntArray, String>>()
+        if (mode == "single" || ManabuBridge.mirrorSingleHack) {
+            var h = height
+            var w = (h * aspect).toInt()
+            if (w > width) { w = width; h = (w / aspect).toInt() }
+            rects += Triple(
+                ManabuBridge.mirrorGame,
+                intArrayOf((width - w) / 2, (height - h) / 2, w, h), "Game screen",
+            )
+        } else {
+            var w = (width * 0.44f).toInt()
+            var h = (w / aspect).toInt()
+            if (h > height - 16) { h = height - 16; w = (h * aspect).toInt() }
+            val y = (height - h) / 2
+            val leftX: Int
+            val rightX: Int
+            if (ManabuBridge.mirrorWidescreen) {
+                leftX = 0; rightX = width - w
+            } else {
+                val totalW = w * 2 + 12
+                leftX = (width - totalW) / 2; rightX = leftX + w + 12
+            }
+            val gameX = if (mode == "right_left") rightX else leftX
+            val secondX = if (mode == "right_left") leftX else rightX
+            rects += Triple(ManabuBridge.mirrorGame, intArrayOf(gameX, y, w, h), "Game screen")
+            rects += Triple(
+                ManabuBridge.mirrorSecond, intArrayOf(secondX, y, w, h), "Second screen",
+            )
+        }
+        rects.forEach { (bmp, r, desc) ->
+            if (bmp != null && r[2] > 0 && r[3] > 0) {
+                Image(
+                    bitmap = bmp.asImageBitmap(),
+                    contentDescription = desc,
+                    contentScale = ContentScale.FillBounds,
+                    modifier = Modifier
+                        .androidx.compose.foundation.layout.offset(
+                            x = with(density) { r[0].toDp() },
+                            y = with(density) { r[1].toDp() },
+                        )
+                        .size(
+                            width = with(density) { r[2].toDp() },
+                            height = with(density) { r[3].toDp() },
+                        ),
+                )
+            }
         }
     }
 }

@@ -82,6 +82,9 @@ fun LearningSettingsScreen(modifier: Modifier = Modifier) {
     var quota by remember {
         mutableStateOf(ManabuPrefs.getString(context, "ai_daily_quota", "100"))
     }
+    var customPrompt by remember {
+        mutableStateOf(ManabuPrefs.getString(context, "ai_custom_prompt", ""))
+    }
     var ankiDeck by remember {
         mutableStateOf(ManabuPrefs.getString(context, "anki_deck", "ManabuPatch"))
     }
@@ -141,6 +144,23 @@ fun LearningSettingsScreen(modifier: Modifier = Modifier) {
                 endpoint = it
                 ManabuPrefs.setString(context, "ai_endpoint", it)
             }
+            OutlinedTextField(
+                value = customPrompt,
+                onValueChange = {
+                    customPrompt = it
+                    ManabuPrefs.setString(context, "ai_custom_prompt", it)
+                },
+                label = { Text("Custom prompt (tambahan untuk AI)") },
+                placeholder = {
+                    Text("Mis. gaya terjemahan santai, jelaskan istilah game…")
+                },
+                minLines = 3,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Note(
+                "Prompt sistem otomatis berisi instruksi dasar + teks hasil scan " +
+                    "+ judul game + konsol, lalu custom prompt ini ditambahkan.",
+            )
             TextRow("Kuota harian (dihitung saat sukses saja)", quota) {
                 quota = it.filter { c -> c.isDigit() }
                 ManabuPrefs.setString(context, "ai_daily_quota", quota)

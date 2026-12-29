@@ -423,6 +423,9 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                 Box(modifier = Modifier.fillMaxSize().background(Color.Black))
             }
 
+            // ManabuPatch hook: GBA DS mirror above GL, below touch pads.
+            id.manabupatch.ManabuMirrorLayer()
+
             val fullPos = fullScreenPosition.value
             val viewPos = viewportPosition.value
             var renderedViewportRect by remember { mutableStateOf<Rect?>(null) }
