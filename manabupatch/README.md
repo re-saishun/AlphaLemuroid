@@ -31,6 +31,9 @@ ManabuPatch terisolasi di modul Gradle `:manabupatch` (paket
 9. `ScreenRotation.kt` + `keys.xml`/`strings.xml` — opsi rotasi tambahan.
 10. `build.gradle.kts` (root) — pengecualian versi ML Kit dari forced GMS.
 11. `.github/workflows/manabupatch-build.yml` — CI build Dynamic debug.
+12. `MobileGameScreen.kt` — `ManabuMirrorLayer()` setelah AndroidView
+    (mirror GBA DS di bawah touch pads, tombol selalu paling atas).
+13. `GameMenuHomeScreen` — Toggle Learning Screen di bawah Cheats.
 
 Update Alpha baru: ambil base baru, pasang ulang modul + hook di atas,
 build CI, tes GBA+NDS, rilis `<versi Alpha>+mpN`.
