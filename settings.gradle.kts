@@ -16,7 +16,9 @@ include(
     ":lemuroid-app-ext-free",
     ":lemuroid-app-ext-play",
     ":bundled-cores",
-    ":baselineprofile"
+    ":baselineprofile",
+    // ManabuPatch: standalone patch module
+    ":manabupatch"
 )
 
 project(":bundled-cores").projectDir = File("lemuroid-cores/bundled-cores")

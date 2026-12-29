@@ -662,6 +662,14 @@ data class GameSystem(
                                     0 to arrayListOf(ControllerConfigs.GBA),
                                 ),
                         ),
+                        // ManabuPatch: dual-screen GBA core
+                        SystemCoreConfig(
+                            CoreID.GBA_DS,
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.GBA),
+                                ),
+                        ),
                     ),
                     uniqueExtensions = listOf("gba"),
                 ),

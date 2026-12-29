@@ -73,9 +73,9 @@ android {
 
         create("alpha") {
             dimension = "brand"
-            applicationId = "com.bettercallshiv.alphalemuroid"
+            applicationId = "id.manabupatch.app" // ManabuPatch: side-by-side with stock AlphaLemuroid
             versionCode = 200
-            versionName = "2.0.0"
+            versionName = "2.0.0+mp2" // ManabuPatch follows upstream version
         }
 
         create("official") {
@@ -199,6 +199,7 @@ dependencies {
     implementation(project(":retrograde-app-shared"))
     implementation(project(":lemuroid-metadata-libretro-db"))
     implementation(project(":lemuroid-touchinput"))
+    implementation(project(":manabupatch")) // ManabuPatch
 
     "baselineProfile"(project(":baselineprofile"))
     implementation(deps.libs.androidx.profileInstaller)

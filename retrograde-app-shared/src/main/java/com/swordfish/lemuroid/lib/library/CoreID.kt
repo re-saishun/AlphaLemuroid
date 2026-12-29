@@ -41,6 +41,12 @@ enum class CoreID(
         "mGBA",
         "libmgba_libretro_android.so",
     ),
+    // ManabuPatch: GBA DS core (kyannon/gba-ds) with second screen
+    GBA_DS(
+        "gba_ds",
+        "GBA DS (ManabuPatch)",
+        "libgba_ds_libretro_android.so",
+    ),
     MUPEN64_PLUS_NEXT(
         "mupen64plus_next_gles3",
         "Mupen64Plus",

@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidAlertDialog
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelRetroGameView
+import id.manabupatch.ManabuSplit
 
 @Composable
 fun BaseGameScreen(
@@ -71,7 +72,10 @@ fun BaseGameScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         if (isGameReady) {
-            gameScreen(viewModel)
+            // ManabuPatch hook: split game + Learning for supported systems
+            ManabuSplit(systemId = viewModel.gameForLoading.systemId) {
+                gameScreen(viewModel)
+            }
         } else if (!viewModel.showLaunchCover) {
             Box(
                 modifier = Modifier.fillMaxSize(),
