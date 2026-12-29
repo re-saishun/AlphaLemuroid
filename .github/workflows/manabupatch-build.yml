@@ -37,7 +37,12 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build debug APK
-        run: ./gradlew :lemuroid-app:assembleAlphaFreeDynamicDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :lemuroid-app:assembleAlphaFreeDynamicDebug --stacktrace 2>&1 | tee build.log || {
+            grep -E "^e: |error:|FAILED|What went wrong" -A 3 build.log | head -60 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
 
       - name: List generated APKs
         run: find lemuroid-app/build/outputs/apk -name '*.apk' -exec ls -lh {} \;
