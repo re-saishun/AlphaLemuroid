@@ -8,7 +8,6 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.text.SimpleDateFormat
@@ -26,6 +25,7 @@ data class ScanResult(
     val sourceText: String,
     val translation: String,
     val note: String,
+    val tokens: List<KotobaToken> = emptyList(),
 )
 
 data class ScanEntry(
@@ -50,22 +50,70 @@ object ManabuOcr {
                 } else {
                     "API key kosong, hasil OCR offline saja. Isi di Patch > Learning screen."
                 }
-            return ScanResult(offlineText, "", note)
+            return ScanResult(offlineText, "", note, offlineTokens(offlineText))
         }
         if (!quotaLeft(context)) {
-            return ScanResult(offlineText, "", "Kuota AI harian habis, hasil OCR offline saja.")
+            return ScanResult(
+                offlineText, "", "Kuota AI harian habis, hasil OCR offline saja.",
+                offlineTokens(offlineText),
+            )
         }
         return try {
-            val translation =
+            val raw =
                 when (provider) {
                     "Groq" -> translateGroq(context, offlineText)
                     else -> translateGemini(context, prepared)
                 }
             consumeQuota(context) // counted only on success
-            ScanResult(offlineText, translation, "AI: $provider")
+            parseStructured(offlineText, raw, provider)
         } catch (t: Throwable) {
-            ScanResult(offlineText, "", "AI gagal (${t.message}), hasil OCR offline saja.")
+            ScanResult(
+                offlineText, "", "AI gagal (${t.message}), hasil OCR offline saja.",
+                offlineTokens(offlineText),
+            )
         }
+    }
+
+    private const val JSON_PROMPT =
+        "Balas HANYA JSON valid tanpa code fence: " +
+            "{\"source_text\":\"...\",\"full_translation\":\"terjemahan Indonesia kalimat utuh\"," +
+            "\"tokens\":[{\"surface\":\"kata asli\",\"reading\":\"hiragana\"," +
+            "\"base_form\":\"bentuk kamus\",\"meaning\":\"arti dalam konteks (Indonesia)\"," +
+            "\"pos\":\"jenis kata\"}]}. Pecah semua kata penting jadi tokens berurutan."
+
+    private fun offlineTokens(text: String): List<KotobaToken> =
+        text.split(Regex("\\s+")).filter { it.isNotBlank() }
+            .map { KotobaToken(surface = it) }
+
+    /** Parse the structured AI JSON; fall back to plain text honestly. */
+    private fun parseStructured(offlineText: String, raw: String, provider: String): ScanResult {
+        val cleaned = raw.trim()
+            .removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+        val start = cleaned.indexOf('{')
+        val end = cleaned.lastIndexOf('}')
+        if (start >= 0 && end > start) {
+            runCatching {
+                val o = JSONObject(cleaned.substring(start, end + 1))
+                val arr = o.optJSONArray("tokens") ?: JSONArray()
+                val tokens = (0 until arr.length()).map {
+                    val t = arr.getJSONObject(it)
+                    KotobaToken(
+                        surface = t.optString("surface"),
+                        reading = t.optString("reading"),
+                        baseForm = t.optString("base_form"),
+                        meaning = t.optString("meaning"),
+                        pos = t.optString("pos"),
+                    )
+                }.filter { it.surface.isNotBlank() }
+                return ScanResult(
+                    sourceText = o.optString("source_text").ifBlank { offlineText },
+                    translation = o.optString("full_translation"),
+                    note = "AI: $provider",
+                    tokens = tokens.ifEmpty { offlineTokens(offlineText) },
+                )
+            }
+        }
+        return ScanResult(offlineText, raw, "AI: $provider (bukan JSON)", offlineTokens(offlineText))
     }
 
     private fun prepare(context: Context, frame: Bitmap): Bitmap {
@@ -137,9 +185,7 @@ object ManabuOcr {
                                 .put(
                                     JSONObject().put(
                                         "text",
-                                        "Baca teks Jepang pada gambar game ini. Balas ringkas: " +
-                                            "1) teks asli, 2) furigana, 3) terjemahan Indonesia, " +
-                                            "4) penjelasan grammar singkat.",
+                                        JSON_PROMPT + " Baca teks Jepang pada gambar game ini.",
                                     ),
                                 )
                                 .put(
@@ -186,8 +232,7 @@ object ManabuOcr {
                                 .put("role", "user")
                                 .put(
                                     "content",
-                                    "Teks Jepang dari game:\n$text\n\nBalas ringkas: furigana, " +
-                                        "terjemahan Indonesia, penjelasan grammar singkat.",
+                                    JSON_PROMPT + "\nTeks Jepang dari game:\n$text",
                                 ),
                         ),
                     )
@@ -243,16 +288,6 @@ object ManabuOcr {
     /** Export deck as Anki-importable CSV; returns the file path. */
     fun exportDeckCsv(context: Context): String {
         val deckName = ManabuPrefs.getString(context, "anki_deck", "ManabuPatch")
-        val entries = loadEntries(context, "deck_json")
-        val dir = context.getExternalFilesDir(null) ?: context.filesDir
-        val file = File(dir, "$deckName.csv")
-        file.bufferedWriter().use { w ->
-            entries.forEach {
-                val front = it.sourceText.replace("\n", "<br>").replace("\"", "\"\"")
-                val back = it.translation.replace("\n", "<br>").replace("\"", "\"\"")
-                w.write("\"$front\";\"$back\"\n")
-            }
-        }
-        return file.absolutePath
+        return CsvDeckExporter.export(context, deckName, ManabuDeck.load(context)).absolutePath
     }
 }

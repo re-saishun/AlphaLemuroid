@@ -174,6 +174,7 @@ fun CoreSettingsScreen(
     }
 
     LemuroidSettingsPage(modifier = modifier) {
+        id.manabupatch.ManabuCoreSettingsSection() // ManabuPatch hook
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),

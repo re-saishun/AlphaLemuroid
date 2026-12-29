@@ -89,6 +89,7 @@ fun LearningSettingsScreen(modifier: Modifier = Modifier) {
         mutableStateOf(ManabuPrefs.getString(context, "anki_deck", "ManabuPatch"))
     }
 
+    var settingsTab by remember { mutableStateOf(0) }
     Column(
         modifier =
             modifier
@@ -97,6 +98,29 @@ fun LearningSettingsScreen(modifier: Modifier = Modifier) {
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("API & OCR", "Saved Decks").forEachIndexed { index, label ->
+                Card(
+                    shape = RoundedCornerShape(10.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (settingsTab == index) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        },
+                    ),
+                    modifier = Modifier.clickable { settingsTab = index },
+                ) {
+                    Text(
+                        label, style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
+                }
+            }
+        }
+        if (settingsTab == 1) {
+            SavedDecksSection()
+        } else {
         SettingsGroup("Umum") {
             ToggleRow("ManabuPatch aktif", "Learning Screen di slot Secondary", patchEnabled) {
                 patchEnabled = it
@@ -139,7 +163,76 @@ fun LearningSettingsScreen(modifier: Modifier = Modifier) {
             }
             Note("Ekspor dari tab Deck di Learning Screen (CSV).")
         }
+        SettingsGroup("GBA DS") {
+            ManabuCoreSettingsSection()
+        }
         Note("Hotkey Learning diatur di Settings > Controls > Hotkey ManabuPatch.")
+        }
+    }
+}
+
+/** Screen Position section, also hooked into Alpha Core Settings. */
+@Composable
+fun ManabuCoreSettingsSection(modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        ScreenPositionRow()
+    }
+}
+
+@Composable
+private fun SavedDecksSection() {
+    val context = LocalContext.current
+    var entries by remember { mutableStateOf(ManabuDeck.load(context)) }
+    var exportStatus by remember { mutableStateOf<String?>(null) }
+    val deckName = ManabuPrefs.getString(context, "anki_deck", "ManabuPatch")
+    if (entries.isEmpty()) {
+        Note("Deck kosong. Scan teks lalu ketuk kotoba > + Tambah ke Deck.")
+        return
+    }
+    entries.groupBy { it.deck }.forEach { (deck, items) ->
+        SettingsGroup("$deck (${items.size})") {
+            items.forEach { entry ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            entry.surface +
+                                if (entry.reading.isNotBlank()) " (${entry.reading})" else "",
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            listOf(entry.meaning, entry.context)
+                                .filter { it.isNotBlank() }.joinToString(" — "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        "Hapus",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.clickable {
+                            ManabuDeck.remove(context, entry)
+                            entries = ManabuDeck.load(context)
+                        }.padding(8.dp),
+                    )
+                }
+            }
+        }
+    }
+    SettingsGroup("Ekspor") {
+        CycleRow("Format CSV (Anki)", "Ekspor", listOf("Ekspor")) {
+            exportStatus = "CSV: " +
+                CsvDeckExporter.export(context, deckName, entries).absolutePath
+        }
+        CycleRow("Format JSON (backup)", "Ekspor", listOf("Ekspor")) {
+            exportStatus = "JSON: " +
+                JsonDeckExporter.export(context, deckName, entries).absolutePath
+        }
+        exportStatus?.let { Note(it) }
     }
 }
 

@@ -13,6 +13,8 @@ object ManabuBridge {
     private val _events = MutableSharedFlow<String>(extraBufferCapacity = 16)
     val events: SharedFlow<String> = _events
 
+    fun emit(event: String) { _events.tryEmit(event) }
+
     private val pressed = mutableSetOf<Int>()
 
     private val KEY_CODES =
