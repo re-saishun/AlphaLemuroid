@@ -37,7 +37,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build debug APK
-        run: ./gradlew :lemuroid-app:assembleAlphaFreeBundleDebug --stacktrace
+        run: ./gradlew :lemuroid-app:assembleAlphaFreeDynamicDebug --stacktrace
 
       - name: List generated APKs
         run: find lemuroid-app/build/outputs/apk -name '*.apk' -exec ls -lh {} \;
