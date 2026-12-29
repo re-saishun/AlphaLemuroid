@@ -28,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -91,6 +92,9 @@ fun LearningScreen(
     var selected by remember { mutableStateOf<KotobaToken?>(null) }
     var history by remember { mutableStateOf(ManabuOcr.loadEntries(context, "history_json")) }
     var deckCount by remember { mutableStateOf(ManabuDeck.load(context).size) }
+    var floatOpacity by remember {
+        mutableFloatStateOf(ManabuPrefs.getFloat(context, "float_opacity", 0.92f))
+    }
 
     fun scan() {
         if (scanning) return
@@ -138,7 +142,7 @@ fun LearningScreen(
 
     Box(
         modifier = Modifier.fillMaxSize()
-            .background(CalmBg, RoundedCornerShape(14.dp))
+            .background(CalmBg.copy(alpha = floatOpacity.coerceIn(0.25f, 1f)), RoundedCornerShape(14.dp))
             .border(1.dp, CalmAccent.copy(alpha = 0.55f), RoundedCornerShape(14.dp)),
     ) {
         Column(modifier = Modifier.fillMaxSize().padding(10.dp)) {
@@ -281,8 +285,13 @@ fun LearningScreen(
                                 ManabuPrefs.getBoolean(context, "roi_overlay_show", false),
                             )
                         }
-                        BodyText("Area OCR di layar utama:")
+                        BodyText("Area OCR + opacity kotak:")
                         Spacer(Modifier.height(6.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
                         Button(
                             onClick = {
                                 roiShown = !roiShown
@@ -295,10 +304,21 @@ fun LearningScreen(
                             ),
                         ) {
                             Text(
-                                if (roiShown) "Sembunyikan garis area OCR"
-                                else "Tampilkan garis area OCR",
+                                if (roiShown) "Garis OCR: ON" else "Garis OCR: OFF",
                                 fontSize = 9.sp, fontFamily = pixelFont(),
                             )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            BodyText("Opacity")
+                            androidx.compose.material3.Slider(
+                                value = floatOpacity,
+                                onValueChange = {
+                                    floatOpacity = it
+                                    ManabuPrefs.setFloat(context, "float_opacity", it)
+                                },
+                                valueRange = 0.25f..1f,
+                            )
+                        }
                         }
                         Spacer(Modifier.height(14.dp))
                         BodyText("Tinggi kotak Learning:")
