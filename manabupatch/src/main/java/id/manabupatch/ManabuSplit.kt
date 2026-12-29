@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
@@ -417,7 +418,7 @@ fun ManabuMirrorLayer() {
                     contentDescription = desc,
                     contentScale = ContentScale.FillBounds,
                     modifier = Modifier
-                        .androidx.compose.foundation.layout.offset(
+                        .offset(
                             x = with(density) { r[0].toDp() },
                             y = with(density) { r[1].toDp() },
                         )
