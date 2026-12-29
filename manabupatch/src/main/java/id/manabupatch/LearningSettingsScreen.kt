@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -81,9 +82,6 @@ fun LearningSettingsScreen(modifier: Modifier = Modifier) {
     var quota by remember {
         mutableStateOf(ManabuPrefs.getString(context, "ai_daily_quota", "100"))
     }
-    var focusRoi by remember {
-        mutableStateOf(ManabuPrefs.getBoolean(context, "ocr_focus_roi", true))
-    }
     var ankiDeck by remember {
         mutableStateOf(ManabuPrefs.getString(context, "anki_deck", "ManabuPatch"))
     }
@@ -149,10 +147,10 @@ fun LearningSettingsScreen(modifier: Modifier = Modifier) {
             }
         }
         SettingsGroup("OCR") {
-            ToggleRow("Focus Mode", "Scan area teks saja (bagian bawah layar)", focusRoi) {
-                focusRoi = it
-                ManabuPrefs.setBoolean(context, "ocr_focus_roi", it)
-            }
+            Note(
+                "Focus Mode selalu aktif. Atur kotak area OCR dari tab " +
+                    "Settings di floating Learning Screen (geser + tarik pojok).",
+            )
             Note("OCR offline ML Kit Jepang selalu tersedia sebagai cadangan.")
         }
         SettingsGroup("Anki") {
@@ -169,11 +167,41 @@ fun LearningSettingsScreen(modifier: Modifier = Modifier) {
     }
 }
 
-/** Screen Position section, also hooked into Alpha Core Settings. */
+/** GBA DS section hooked into Alpha Core Settings (gba_ds only). */
 @Composable
 fun ManabuCoreSettingsSection(modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        ScreenPositionRow()
+    val context = LocalContext.current
+    var singleHack by remember {
+        mutableStateOf(ManabuPrefs.getBoolean(context, "gba_ds_single_hack", false))
+    }
+    var widescreenHack by remember {
+        mutableStateOf(ManabuPrefs.getBoolean(context, "gba_ds_widescreen_hack", false))
+    }
+    Column(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
+    ) {
+        SettingsGroup("GBA DS (ManabuPatch)") {
+            ScreenPositionRow()
+            ToggleRow(
+                "Single Screen Hack",
+                "Satu layar penuh bersih",
+                singleHack,
+            ) {
+                singleHack = it
+                ManabuPrefs.setBoolean(context, "gba_ds_single_hack", it)
+                ManabuBridge.emit("screen_position")
+            }
+            ToggleRow(
+                "Widescreen Hack",
+                "Mode 2 layar: layar kiri mentok tepi kiri, kanan mentok tepi kanan, aspek tetap",
+                widescreenHack,
+            ) {
+                widescreenHack = it
+                ManabuPrefs.setBoolean(context, "gba_ds_widescreen_hack", it)
+                ManabuBridge.emit("screen_position")
+            }
+        }
+        Spacer(Modifier.height(16.dp))
     }
 }
 
@@ -302,26 +330,17 @@ private fun SettingsGroup(
     title: String,
     content: @Composable () -> Unit,
 ) {
-    Column {
+    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 2.dp),
         )
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors =
-                CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) { content() }
-        }
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) { content() }
     }
 }
 
@@ -384,7 +403,7 @@ private fun CycleRow(
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary,
         )
     }

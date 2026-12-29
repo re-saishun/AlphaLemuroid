@@ -468,6 +468,27 @@ fun GameMenuHomeScreen(
                 )
             }
 
+            // ManabuPatch hook: toggle floating Learning Screen.
+            LemuroidSettingsMenuLink(
+                title = { Text(text = "Toggle Learning Screen") },
+                subtitle = { Text(text = "ManabuPatch") },
+                icon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Layers,
+                        contentDescription = "Toggle Learning Screen",
+                    )
+                },
+                onClick = {
+                    val ctx = context
+                    val now = !id.manabupatch.ManabuPrefs.getBoolean(
+                        ctx, "learning_visible", true,
+                    )
+                    id.manabupatch.ManabuPrefs.setBoolean(ctx, "learning_visible", now)
+                    id.manabupatch.ManabuBridge.emit("toggle_learning")
+                    onResult { }
+                },
+            )
+
             if (availablePatches.isNotEmpty()) {
                 val activeCount = enabledPatchIds.count { id -> availablePatches.any { it.id == id && it.isValid } }
                 LemuroidSettingsMenuLink(

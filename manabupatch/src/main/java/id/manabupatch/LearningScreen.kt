@@ -56,6 +56,9 @@ val CalmDim = Color(0xFF9DB8AB)
 @Composable
 private fun pixelFont(): FontFamily = FontFamily(Font(R.font.press_start_2p))
 
+@Composable
+private fun jpPixelFont(): FontFamily = FontFamily(Font(R.font.dot_gothic_16))
+
 private enum class LearningTab(val icon: String) {
     CURRENT("⌂"),
     HISTORY("▤"),
@@ -80,9 +83,12 @@ fun LearningScreen(
     onPinch: (Float) -> Unit = {},
     onGestureEnd: () -> Unit = {},
     heightFraction: Float = 0.62f,
+    boxWidthFraction: Float = 0.44f,
     onHeightChange: (Float) -> Unit = {},
 ) {
     val context = LocalContext.current
+    // Proportional auto-scale with box width; header title stays constant.
+    val sc = (boxWidthFraction / 0.44f).coerceIn(0.55f, 1.6f)
     val scope = rememberCoroutineScope()
     var tab by remember { mutableStateOf(LearningTab.CURRENT) }
     var cursor by remember { mutableStateOf(0) }
@@ -145,7 +151,7 @@ fun LearningScreen(
             .background(CalmBg.copy(alpha = floatOpacity.coerceIn(0.25f, 1f)), RoundedCornerShape(14.dp))
             .border(1.dp, CalmAccent.copy(alpha = 0.55f), RoundedCornerShape(14.dp)),
     ) {
-        Column(modifier = Modifier.fillMaxSize().padding(10.dp)) {
+        Column(modifier = Modifier.fillMaxSize().padding((10 * sc).dp)) {
             // Drag header: distinct accent band, one drag gesture only
             // (pinch here used to swallow the drag, box could not move).
             Row(
@@ -159,11 +165,10 @@ fun LearningScreen(
                         ) { change, drag -> change.consume(); onDrag(drag) }
                     }
                     .padding(horizontal = 10.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("⠿⠿ MANABUPATCH ⠿⠿", color = CalmText, fontSize = 10.sp, fontFamily = pixelFont())
-                Text(profile.systemId.uppercase(), color = CalmAccent, fontSize = 9.sp, fontFamily = pixelFont())
             }
             Spacer(Modifier.height(6.dp))
             Row(
@@ -183,9 +188,9 @@ fun LearningScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = (if (index == cursor) ">" else "") + entry.icon,
+                            text = entry.icon,
                             color = if (entry == tab) CalmBg else CalmAccent,
-                            fontSize = 14.sp, fontFamily = pixelFont(),
+                            fontSize = (14 * sc).sp, fontFamily = pixelFont(),
                         )
                     }
                 }
@@ -202,20 +207,20 @@ fun LearningScreen(
                                 containerColor = CalmAccent, contentColor = CalmBg,
                             ),
                         ) {
-                            Text(if (scanning) "Memindai…" else "Scan teks", fontSize = 9.sp, fontFamily = pixelFont())
+                            Text(if (scanning) "Memindai…" else "Scan teks", fontSize = (6 * sc).sp, fontFamily = pixelFont())
                         }
                         status?.let {
                             Spacer(Modifier.height(4.dp))
-                            Text(it, color = CalmDim, fontSize = 8.sp, fontFamily = pixelFont(), lineHeight = 13.sp)
+                            Text(it, color = CalmDim, fontSize = (5.5f * sc).sp, fontFamily = pixelFont(), lineHeight = (9 * sc).sp)
                         }
                         result?.let { r ->
                             Spacer(Modifier.height(8.dp))
                             if (r.sourceText.isBlank()) {
-                                BodyText("Tidak ada teks terbaca. Coba saat dialog tampil.")
+                                BodyText("Tidak ada teks terbaca. Coba saat dialog tampil.", sc)
                             } else {
                                 // Tappable underlined kotoba with furigana above.
                                 if (r.tokens.isEmpty()) {
-                                    BodyText(r.sourceText)
+                                    BodyText(r.sourceText, sc)
                                 } else {
                                     FlowRow(
                                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -228,12 +233,12 @@ fun LearningScreen(
                                             ) {
                                                 Text(
                                                     token.reading, color = CalmDim,
-                                                    fontSize = 9.sp, maxLines = 1,
+                                                    fontSize = (6 * sc).sp, maxLines = 1,
                                                     fontFamily = pixelFont(),
                                                 )
                                                 Text(
                                                     token.surface, color = CalmText,
-                                                    fontSize = 15.sp, fontFamily = pixelFont(),
+                                                    fontSize = (20 * sc).sp, fontFamily = jpPixelFont(),
                                                     textDecoration = TextDecoration.Underline,
                                                 )
                                             }
@@ -252,13 +257,13 @@ fun LearningScreen(
                                                 RoundedCornerShape(10.dp),
                                             )
                                             .padding(10.dp),
-                                    ) { BodyText(r.translation) }
+                                    ) { BodyText(r.translation, sc) }
                                 }
                             }
                         }
                     }
                     LearningTab.HISTORY -> {
-                        if (history.isEmpty()) BodyText("Belum ada riwayat scan.")
+                        if (history.isEmpty()) BodyText("Belum ada riwayat scan.", sc)
                         history.forEach { entry ->
                             EntryRow(entry.sourceText, entry.translation) {
                                 result = ScanResult(entry.sourceText, entry.translation, "")
@@ -267,24 +272,20 @@ fun LearningScreen(
                         }
                     }
                     LearningTab.DECK -> {
-                        BodyText("Deck tersimpan: $deckCount kata.")
+                        BodyText("Deck tersimpan: $deckCount kata.", sc)
                         Spacer(Modifier.height(6.dp))
                         Button(
                             onClick = { status = "CSV: " + ManabuOcr.exportDeckCsv(context) },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = CalmAccent, contentColor = CalmBg,
                             ),
-                        ) { Text("Ekspor Anki CSV", fontSize = 9.sp, fontFamily = pixelFont()) }
-                        status?.let { Text(it, color = CalmDim, fontSize = 8.sp, fontFamily = pixelFont(), lineHeight = 13.sp) }
-                        BodyText("Kelola deck lengkap: Patch > Learning screen > Saved Decks.")
+                        ) { Text("Ekspor Anki CSV", fontSize = (6 * sc).sp, fontFamily = pixelFont()) }
+                        status?.let { Text(it, color = CalmDim, fontSize = (5.5f * sc).sp, fontFamily = pixelFont(), lineHeight = (9 * sc).sp) }
+                        BodyText("Kelola deck lengkap: Patch > Learning screen > Saved Decks.", sc)
                     }
                     LearningTab.SETTINGS -> {
-                        var roiShown by remember {
-                            mutableStateOf(
-                                ManabuPrefs.getBoolean(context, "roi_overlay_show", false),
-                            )
-                        }
-                        BodyText("Area OCR + opacity kotak:")
+                        var roiEditing by remember { mutableStateOf(false) }
+                        BodyText("Focus Mode OCR + opacity kotak:", sc)
                         Spacer(Modifier.height(6.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -293,22 +294,21 @@ fun LearningScreen(
                         ) {
                         Button(
                             onClick = {
-                                roiShown = !roiShown
-                                ManabuPrefs.setBoolean(context, "roi_overlay_show", roiShown)
-                                ManabuBridge.emit("roi_overlay")
+                                roiEditing = !roiEditing
+                                ManabuBridge.emit("roi_edit")
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (roiShown) CalmAccent else CalmPanel,
-                                contentColor = if (roiShown) CalmBg else CalmText,
+                                containerColor = if (roiEditing) CalmAccent else CalmPanel,
+                                contentColor = if (roiEditing) CalmBg else CalmText,
                             ),
                         ) {
                             Text(
-                                if (roiShown) "Garis OCR: ON" else "Garis OCR: OFF",
-                                fontSize = 9.sp, fontFamily = pixelFont(),
+                                if (roiEditing) "Focus: Selesai" else "Focus Mode: Atur",
+                                fontSize = (6 * sc).sp, fontFamily = pixelFont(),
                             )
                         }
                         Column(modifier = Modifier.weight(1f)) {
-                            BodyText("Opacity")
+                            BodyText("Opacity", sc)
                             androidx.compose.material3.Slider(
                                 value = floatOpacity,
                                 onValueChange = {
@@ -320,7 +320,7 @@ fun LearningScreen(
                         }
                         }
                         Spacer(Modifier.height(14.dp))
-                        BodyText("Tinggi kotak Learning:")
+                        BodyText("Tinggi kotak Learning:", sc)
                         androidx.compose.material3.Slider(
                             value = heightFraction,
                             onValueChange = onHeightChange,
@@ -330,11 +330,11 @@ fun LearningScreen(
                         BodyText(
                             "Slider hanya mengubah tinggi (isi bisa discroll). " +
                                 "Tarik pojok kanan bawah untuk ubah ukuran ikut aspek.",
+                            sc,
                         )
                     }
                 }
             }
-            Text("MANABUPATCH MP8", color = CalmDim, fontSize = 8.sp, fontFamily = pixelFont())
         }
 
         // In-box kotoba popup.
@@ -352,23 +352,23 @@ fun LearningScreen(
                         .clickable { }
                         .padding(16.dp),
                 ) {
-                    Text(token.surface, color = CalmText, fontSize = 22.sp, fontFamily = pixelFont())
+                    Text(token.surface, color = CalmText, fontSize = (28 * sc).sp, fontFamily = jpPixelFont())
                     if (token.reading.isNotBlank()) {
-                        Text(token.reading, color = CalmAccent, fontSize = 12.sp, fontFamily = pixelFont())
+                        Text(token.reading, color = CalmAccent, fontSize = (8 * sc).sp, fontFamily = pixelFont())
                     }
                     if (token.pos.isNotBlank()) {
-                        Text(token.pos, color = CalmDim, fontSize = 9.sp, fontFamily = pixelFont())
+                        Text(token.pos, color = CalmDim, fontSize = (6 * sc).sp, fontFamily = pixelFont())
                     }
                     if (token.baseForm.isNotBlank() && token.baseForm != token.surface) {
                         Spacer(Modifier.height(6.dp))
-                        Text("Bentuk dasar: ${token.baseForm}", color = CalmDim, fontSize = 9.sp, fontFamily = pixelFont(), lineHeight = 14.sp)
+                        Text("Bentuk dasar: ${token.baseForm}", color = CalmDim, fontSize = (6 * sc).sp, fontFamily = pixelFont(), lineHeight = (9 * sc).sp)
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("Arti", color = CalmAccent, fontSize = 10.sp, fontFamily = pixelFont())
+                    Text("Arti", color = CalmAccent, fontSize = (7 * sc).sp, fontFamily = pixelFont())
                     Text(
                         token.meaning.ifBlank { "(offline: arti belum ada, isi API key)" },
-                        color = CalmText, fontSize = 11.sp, fontFamily = pixelFont(),
-                        lineHeight = 17.sp,
+                        color = CalmText, fontSize = (7.5f * sc).sp, fontFamily = pixelFont(),
+                        lineHeight = (11 * sc).sp,
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(
@@ -377,7 +377,7 @@ fun LearningScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         TextButton(onClick = { selected = null }) {
-                            Text("Tutup", color = CalmAccent, fontSize = 9.sp, fontFamily = pixelFont())
+                            Text("Tutup", color = CalmAccent, fontSize = (6 * sc).sp, fontFamily = pixelFont())
                         }
                         Button(
                             onClick = {
@@ -404,7 +404,7 @@ fun LearningScreen(
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = CalmAccent, contentColor = CalmBg,
                             ),
-                        ) { Text("+ Tambah ke Deck", fontSize = 9.sp, fontFamily = pixelFont()) }
+                        ) { Text("+ Tambah ke Deck", fontSize = (6 * sc).sp, fontFamily = pixelFont()) }
                     }
                 }
             }
@@ -436,13 +436,13 @@ fun ScreenPositionRow() {
         "left_right" to "Left-Right", "right_left" to "Right-Left",
     )
     Column {
-        Text("GBA DS Screen Position", color = CalmText, fontSize = 11.sp)
+        Text("Screen Position", fontSize = 16.sp)
         Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             modes.forEach { (value, label) ->
                 Text(
                     label,
-                    color = if (mode == value) CalmBg else CalmAccent,
+                    color = if (mode == value) CalmBg else CalmPanel,
                     fontSize = 10.sp,
                     modifier = Modifier
                         .background(
@@ -460,15 +460,18 @@ fun ScreenPositionRow() {
             }
         }
         Text(
-            "Berlaku langsung di game GBA DS berikutnya / saat toggle ⇄.",
-            color = CalmDim, fontSize = 9.sp,
+            "Berlaku langsung saat game berjalan.",
+            color = CalmPanel, fontSize = 12.sp,
         )
     }
 }
 
 @Composable
-private fun BodyText(text: String) =
-    Text(text, color = CalmText, fontSize = 10.sp, lineHeight = 17.sp, fontFamily = pixelFont())
+private fun BodyText(text: String, sc: Float = 1f) =
+    Text(
+        text, color = CalmText, fontSize = (6.5f * sc).sp,
+        lineHeight = (11 * sc).sp, fontFamily = pixelFont(),
+    )
 
 @Composable
 private fun EntryRow(title: String, subtitle: String, onClick: () -> Unit) {

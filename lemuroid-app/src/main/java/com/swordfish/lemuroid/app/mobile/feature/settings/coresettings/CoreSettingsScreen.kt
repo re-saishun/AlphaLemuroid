@@ -174,7 +174,6 @@ fun CoreSettingsScreen(
     }
 
     LemuroidSettingsPage(modifier = modifier) {
-        id.manabupatch.ManabuCoreSettingsSection() // ManabuPatch hook
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
@@ -1073,6 +1072,9 @@ fun CoreSettingsDetailScreen(
                 resetRevision,
             )
 
+        if (selectedCore.coreID.coreName == "gba_ds") {
+            id.manabupatch.ManabuCoreSettingsSection() // ManabuPatch hook
+        }
         CoreOptionsList(
             systemID = systemDbName,
             gameId = effectiveGameId,

@@ -247,6 +247,9 @@ fun GameMenuCoreOptionsScreen(
 
         val vitaInstalled = rememberVitaInstalled(gameMenuRequest.game, resetRevision)
 
+        if (gameMenuRequest.coreConfig.coreID.coreName == "gba_ds") {
+            id.manabupatch.ManabuCoreSettingsSection() // ManabuPatch hook
+        }
         CoreOptionsList(
             systemID = systemId,
             gameId = gameId,

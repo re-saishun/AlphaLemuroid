@@ -118,10 +118,17 @@ object ManabuOcr {
 
     private fun prepare(context: Context, frame: Bitmap): Bitmap {
         var bmp = frame
-        if (ManabuPrefs.getBoolean(context, "ocr_focus_roi", true)) {
-            // Dialog text usually sits in the lower part of the screen.
-            val top = (bmp.height * 0.45f).toInt().coerceIn(0, bmp.height - 1)
-            bmp = Bitmap.createBitmap(bmp, 0, top, bmp.width, bmp.height - top)
+        // Focus Mode always active: crop to the user rectangle.
+        runCatching {
+            val fx = ManabuPrefs.getFloat(context, "focus_x", 0.14f)
+            val fy = ManabuPrefs.getFloat(context, "focus_y", 0.45f)
+            val fw = ManabuPrefs.getFloat(context, "focus_w", 0.72f)
+            val fh = ManabuPrefs.getFloat(context, "focus_h", 0.50f)
+            val x = (fx * bmp.width).toInt().coerceIn(0, bmp.width - 1)
+            val y = (fy * bmp.height).toInt().coerceIn(0, bmp.height - 1)
+            val w = (fw * bmp.width).toInt().coerceIn(1, bmp.width - x)
+            val h = (fh * bmp.height).toInt().coerceIn(1, bmp.height - y)
+            bmp = Bitmap.createBitmap(bmp, x, y, w, h)
         }
         // Pixel text reads better upscaled; nearest-neighbour keeps edges hard.
         val scale = if (bmp.width < 900) 2 else 1
