@@ -3,6 +3,7 @@ package id.manabupatch
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.Base64
+import com.google.mlkit.common.MlKitContext
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
@@ -40,7 +41,7 @@ object ManabuOcr {
         val prepared = prepare(context, frame)
         val provider = ManabuPrefs.getString(context, "ai_provider", "Gemini")
         val apiKey = ManabuPrefs.getString(context, "ai_api_key", "")
-        val offlineText = recognizeOffline(prepared)
+        val offlineText = recognizeOffline(context, prepared)
 
         if (provider.startsWith("Offline") || apiKey.isBlank()) {
             val note =
@@ -83,8 +84,10 @@ object ManabuOcr {
         }
     }
 
-    private suspend fun recognizeOffline(bitmap: Bitmap): String =
+    private suspend fun recognizeOffline(context: Context, bitmap: Bitmap): String =
         suspendCancellableCoroutine { cont ->
+            // AlphaLemuroid has no ML Kit init provider; initialize lazily.
+            runCatching { MlKitContext.initialize(context.applicationContext) }
             val recognizer =
                 TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
             recognizer.process(InputImage.fromBitmap(bitmap, 0))

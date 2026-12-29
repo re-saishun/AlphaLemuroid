@@ -101,6 +101,9 @@
     <string name="screen_rotation_portrait">Portrait</string>
     <string name="screen_rotation_landscape">Landscape</string>
     <string name="screen_rotation_reverse_landscape">Reverse landscape</string>
+    <string name="screen_rotation_reverse_portrait">Reverse portrait</string>
+    <string name="screen_rotation_sensor_landscape">Landscape (sensor)</string>
+    <string name="screen_rotation_sensor_portrait">Portrait (sensor)</string>
     <string name="settings_title_graphics_api">Renderer</string>
     <string name="settings_graphics_api_opengl">OpenGL (default)</string>
     <string name="settings_graphics_api_vulkan">Vulkan</string>

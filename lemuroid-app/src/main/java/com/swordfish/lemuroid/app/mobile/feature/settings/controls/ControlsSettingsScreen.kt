@@ -18,6 +18,7 @@ import com.swordfish.lemuroid.app.utils.android.settings.booleanPreferenceState
 import com.swordfish.lemuroid.app.utils.android.settings.indexPreferenceState
 import com.swordfish.lemuroid.app.utils.android.settings.settingsHighlightTarget
 import com.swordfish.lemuroid.app.utils.android.stringListResource
+import id.manabupatch.ManabuHotkeySettings
 
 @Composable
 fun ControlsSettingsScreen(
@@ -95,6 +96,13 @@ fun ControlsSettingsScreen(
                 subtitle = { Text(text = stringResource(id = R.string.settings_description_overlays)) },
                 onClick = { navController.navigateToRoute(MainRoute.SETTINGS_OVERLAYS) },
             )
+        }
+
+        // ManabuPatch: general + per-core Learning hotkeys.
+        LemuroidCardSettingsGroup(
+            title = { Text(text = "Hotkey ManabuPatch") },
+        ) {
+            ManabuHotkeySettings()
         }
 
         LemuroidCardSettingsGroup(

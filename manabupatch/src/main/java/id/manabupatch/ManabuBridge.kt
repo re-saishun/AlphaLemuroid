@@ -64,7 +64,11 @@ object ManabuBridge {
                 action to ManabuPrefs.getString(
                     context,
                     "hotkey_${core}_$action",
-                    defaultCombo(action),
+                    ManabuPrefs.getString(
+                        context,
+                        "hotkey_umum_$action",
+                        defaultCombo(action),
+                    ),
                 )
             }.sortedByDescending { it.second.count { c -> c == '+' } }
         for ((action, combo) in combos) {

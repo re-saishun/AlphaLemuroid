@@ -99,13 +99,23 @@ fun ManabuSplit(
     // game below), so GBA with that core is a dual system too.
     val stackedDual = coreId == "gba_ds"
     val dual = profile.coreHasSecondScreen || stackedDual
-    // Dual: start on the real second screen. Single: start on Learning.
+    // Dual: start on the real second screen. Single + GBA DS: Learning,
+    // so GBA is always left/right (game | Learning), never stacked.
     var learningShown by remember(systemId, coreId) {
-        mutableStateOf(!dual)
+        mutableStateOf(!dual || stackedDual)
     }
     val landscape =
         LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val sideBySide = dual || landscape
+    val sideBySide = dual || landscape || profile.systemId == "gba"
+    // Follow Alpha's Display settings (aspect ratio mode + alignment).
+    val displayPrefs = remember(context) {
+        runCatching {
+            context.getSharedPreferences("harmony_options", Context.MODE_PRIVATE)
+        }.getOrNull()
+    }
+    val aspectMode = displayPrefs?.getString("aspect_ratio_mode", "original") ?: "original"
+    val viewportAlignment =
+        displayPrefs?.getString("viewport_alignment", "center") ?: "center"
     val showLearning = patchEnabled && learningShown
 
     androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -189,18 +199,33 @@ fun ManabuSplit(
             secH = height - secY
         }
 
-        // Content rectangle: one screen's aspect fitted inside the slot,
-        // centered, so Learning and the change icon share the exact margins
-        // of the game screen content instead of filling the whole slot.
-        val aspect = profile.contentAspect
-        var contentW = secW
-        var contentH = (secW / aspect).toInt()
-        if (contentH > secH) {
-            contentH = secH
-            contentW = (secH * aspect).toInt()
+        // Content rectangle follows the Display menu: aspect ratio mode
+        // (original / 4:3 / 16:9 / stretch) fitted inside the slot with a
+        // margin, aligned like the game viewport. Never full-slot.
+        val margin = 24 // px, keeps a visible frame around Learning
+        val availW = (secW - margin * 2).coerceAtLeast(1)
+        val availH = (secH - margin * 2).coerceAtLeast(1)
+        val aspect =
+            when (aspectMode) {
+                "4_3" -> 4f / 3f
+                "16_9" -> 16f / 9f
+                "stretch" -> availW.toFloat() / availH.toFloat()
+                else -> profile.contentAspect
+            }
+        var contentW = availW
+        var contentH = (availW / aspect).toInt()
+        if (contentH > availH) {
+            contentH = availH
+            contentW = (availH * aspect).toInt()
         }
         val contentX = secX + (secW - contentW) / 2
-        val contentY = secY + (secH - contentH) / 2
+        val contentY =
+            secY +
+                when (viewportAlignment) {
+                    "top" -> margin
+                    "bottom" -> secH - margin - contentH
+                    else -> (secH - contentH) / 2
+                }
         // Primary content rectangle mirrors Secondary's size/margins.
         val primContentX =
             if (sideBySide) (secX - contentW) / 2 else contentX
