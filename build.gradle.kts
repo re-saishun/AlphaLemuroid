@@ -37,7 +37,9 @@ allprojects {
             when (requested.group) {
                 // ManabuPatch: ML Kit artifacts have their own versioning.
                 "com.google.android.gms" ->
-                    if (!requested.name.contains("mlkit")) {
+                    if (!requested.name.contains("mlkit") &&
+                        requested.name !in listOf("play-services-base", "play-services-basement", "play-services-tasks")
+                    ) {
                         useVersion(deps.versions.gms)
                     }
                 "org.jetbrains.kotlin" -> {
