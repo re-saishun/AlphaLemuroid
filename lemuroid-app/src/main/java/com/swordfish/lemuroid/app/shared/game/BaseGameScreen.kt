@@ -73,7 +73,10 @@ fun BaseGameScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         if (isGameReady) {
             // ManabuPatch hook: split game + Learning for supported systems
-            ManabuSplit(systemId = viewModel.gameForLoading.systemId) {
+            ManabuSplit(
+                systemId = viewModel.gameForLoading.systemId,
+                coreId = viewModel.manabuCoreId,
+            ) {
                 gameScreen(viewModel)
             }
         } else if (!viewModel.showLaunchCover) {

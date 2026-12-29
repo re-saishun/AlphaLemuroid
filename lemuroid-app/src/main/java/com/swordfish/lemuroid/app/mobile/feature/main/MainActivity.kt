@@ -126,6 +126,7 @@ import com.swordfish.lemuroid.app.mobile.feature.search.SearchScreen
 import com.swordfish.lemuroid.app.mobile.feature.search.SearchViewModel
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
 import com.swordfish.lemuroid.app.mobile.feature.settings.about.AboutScreen
+import id.manabupatch.LearningSettingsScreen
 import com.swordfish.lemuroid.app.mobile.feature.settings.about.AppUpdateDialog
 import com.swordfish.lemuroid.app.mobile.feature.settings.advanced.AdvancedSettingsScreen
 import com.swordfish.lemuroid.app.mobile.feature.settings.advanced.AdvancedSettingsViewModel
@@ -2205,6 +2206,16 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                             gameId = null,
                             systemId = null,
                             showTvOption = true,
+                            modifier = Modifier.padding(settingsPadding),
+                        )
+                    }
+                }
+                composable(MainRoute.SETTINGS_MANABU_LEARNING) {
+                    SettingsWindow(
+                        route = MainRoute.SETTINGS_MANABU_LEARNING,
+                        isActiveTarget = transition.targetState == EnterExitState.Visible,
+                    ) { settingsPadding ->
+                        LearningSettingsScreen(
                             modifier = Modifier.padding(settingsPadding),
                         )
                     }

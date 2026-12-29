@@ -39,6 +39,24 @@ object ManabuPrefs {
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_ENABLED, enabled).apply()
     }
+
+    fun getString(context: Context, key: String, default: String): String =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .getString(key, default) ?: default
+
+    fun setString(context: Context, key: String, value: String) {
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .edit().putString(key, value).apply()
+    }
+
+    fun getBoolean(context: Context, key: String, default: Boolean): Boolean =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .getBoolean(key, default)
+
+    fun setBoolean(context: Context, key: String, value: Boolean) {
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .edit().putBoolean(key, value).apply()
+    }
 }
 
 /**
@@ -62,6 +80,7 @@ object ManabuPrefs {
 @Composable
 fun ManabuSplit(
     systemId: String?,
+    coreId: String? = null,
     gameContent: @Composable () -> Unit,
 ) {
     val profile = remember(systemId) { ManabuProfiles.forSystem(systemId) }
@@ -74,13 +93,17 @@ fun ManabuSplit(
     var patchEnabled by remember(systemId) {
         mutableStateOf(ManabuPrefs.isEnabled(context))
     }
-    // Dual: start on the real bottom screen. Single: start on Learning.
-    var learningShown by remember(systemId) {
-        mutableStateOf(!profile.coreHasSecondScreen)
+    // The gba-ds core renders a stacked dual frame (second screen on top,
+    // game below), so GBA with that core is a dual system too.
+    val stackedDual = coreId == "gba_ds"
+    val dual = profile.coreHasSecondScreen || stackedDual
+    // Dual: start on the real second screen. Single: start on Learning.
+    var learningShown by remember(systemId, coreId) {
+        mutableStateOf(!dual)
     }
     val landscape =
         LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val sideBySide = profile.coreHasSecondScreen || landscape
+    val sideBySide = dual || landscape
     val showLearning = patchEnabled && learningShown
 
     Layout(
@@ -106,7 +129,7 @@ fun ManabuSplit(
             Box(
                 modifier =
                     Modifier
-                        .size(22.dp)
+                        .size(26.dp)
                         .background(Color(0xB31B5E20))
                         .border(1.dp, Color(0xFF66BB6A))
                         .clickable {
@@ -149,32 +172,61 @@ fun ManabuSplit(
             secH = height - secY
         }
 
-        val gameConstraints =
-            when {
-                profile.coreHasSecondScreen || !showLearning ->
-                    Constraints.fixed(width, height)
-                sideBySide -> Constraints.fixed(secX, height)
-                else -> Constraints.fixed(width, secY)
+        // Content rectangle: one screen's aspect fitted inside the slot,
+        // centered, so Learning and the change icon share the exact margins
+        // of the game screen content instead of filling the whole slot.
+        val aspect = profile.contentAspect
+        var contentW = secW
+        var contentH = (secW / aspect).toInt()
+        if (contentH > secH) {
+            contentH = secH
+            contentW = (secH * aspect).toInt()
+        }
+        val contentX = secX + (secW - contentW) / 2
+        val contentY = secY + (secH - contentH) / 2
+        // Primary content rectangle mirrors Secondary's size/margins.
+        val primContentX =
+            if (sideBySide) (secX - contentW) / 2 else contentX
+        val primContentY =
+            if (sideBySide) contentY else (secY - contentH) / 2
+
+        val gameConstraints: Constraints
+        var gameX = 0
+        var gameY = 0
+        when {
+            stackedDual && showLearning -> {
+                // Frame is second screen (top) + game (bottom), stacked.
+                // Size it to the content width and shift up so the game half
+                // lands exactly in the Primary content rectangle; Learning
+                // takes the Secondary content rectangle. No third screen.
+                gameConstraints = Constraints.fixed(contentW, contentH * 2)
+                gameX = primContentX
+                gameY = primContentY - contentH
             }
+            dual || !showLearning ->
+                gameConstraints = Constraints.fixed(width, height)
+            sideBySide -> gameConstraints = Constraints.fixed(secX, height)
+            else -> gameConstraints = Constraints.fixed(width, secY)
+        }
         val learningConstraints =
             if (showLearning) {
-                Constraints.fixed(secW, secH)
+                Constraints.fixed(contentW, contentH)
             } else {
                 Constraints.fixed(0, 0)
             }
 
         val game = measurables[0].measure(gameConstraints)
         val learning = measurables[1].measure(learningConstraints)
-        val label = measurables[2].measure(Constraints(maxWidth = secW, maxHeight = secH))
-        val icon = measurables[3].measure(Constraints(maxWidth = secW, maxHeight = secH))
+        val label = measurables[2].measure(Constraints(maxWidth = contentW, maxHeight = contentH))
+        val icon = measurables[3].measure(Constraints(maxWidth = contentW, maxHeight = contentH))
 
         layout(width, height) {
-            game.placeRelative(0, 0)
-            learning.placeRelative(secX, secY)
-            label.placeRelative(secX, secY)
+            game.placeRelative(gameX, gameY)
+            learning.placeRelative(contentX, contentY)
+            label.placeRelative(contentX, contentY)
             icon.placeRelative(
-                secX + secW - icon.width - 4,
-                secY + secH - icon.height - 4,
+                contentX + contentW - icon.width - 4,
+                contentY + contentH - icon.height - 4,
             )
         }
     }

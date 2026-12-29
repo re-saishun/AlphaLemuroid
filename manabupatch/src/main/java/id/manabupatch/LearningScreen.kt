@@ -55,7 +55,7 @@ fun LearningScreen(
                 .fillMaxSize()
                 .background(Color(0xFF0B0F0C))
                 .border(2.dp, Color(0xFF2E7D32))
-                .padding(12.dp),
+                .padding(8.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -64,7 +64,7 @@ fun LearningScreen(
             Text(
                 text = "ManabuPatch",
                 color = Color(0xFF8FE388),
-                fontSize = 16.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
             )
@@ -88,7 +88,7 @@ fun LearningScreen(
                             } else {
                                 Color(0xFF9AA7B4)
                             },
-                        fontSize = 13.sp,
+                        fontSize = 11.sp,
                     )
                 }
             }
@@ -101,7 +101,7 @@ fun LearningScreen(
                 Text(
                     text = "Learning Screen",
                     color = Color.White,
-                    fontSize = 15.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -113,7 +113,7 @@ fun LearningScreen(
                             "Game di Primary, Learning di Secondary. Ikon ⇄ di pojok kanan bawah untuk menyembunyikan."
                         },
                     color = Color(0xFFC7D0DA),
-                    fontSize = 13.sp,
+                    fontSize = 11.sp,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(shape = RoundedCornerShape(0.dp), onClick = { status = "OCR dari frame game: milestone berikutnya." }) {
@@ -129,28 +129,28 @@ fun LearningScreen(
                 Text(
                     text = "Belum ada riwayat scan.",
                     color = Color(0xFFC7D0DA),
-                    fontSize = 13.sp,
+                    fontSize = 11.sp,
                 )
 
             LearningTab.DECK ->
                 Text(
                     text = "Deck kosong. Hasil scan nanti masuk sini dan bisa diekspor ke Anki.",
                     color = Color(0xFFC7D0DA),
-                    fontSize = 13.sp,
+                    fontSize = 11.sp,
                 )
 
             LearningTab.SETTINGS -> {
                 Text(
                     text = "Pengaturan ManabuPatch",
                     color = Color.White,
-                    fontSize = 15.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "Matikan patch untuk kembali ke tampilan AlphaLemuroid polos.",
                     color = Color(0xFFC7D0DA),
-                    fontSize = 13.sp,
+                    fontSize = 11.sp,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(shape = RoundedCornerShape(0.dp), onClick = onDisable) {
@@ -161,7 +161,7 @@ fun LearningScreen(
 
         Spacer(modifier = Modifier.weight(1f))
         Text(
-            text = "ManabuPatch M2.2",
+            text = "ManabuPatch M2.3",
             color = Color(0xFF5C6B7A),
             fontSize = 11.sp,
             style = MaterialTheme.typography.bodySmall,

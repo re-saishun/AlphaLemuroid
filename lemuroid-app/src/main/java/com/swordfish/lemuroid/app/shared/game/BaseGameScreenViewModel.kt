@@ -112,6 +112,10 @@ class BaseGameScreenViewModel(
     val gameForLoading: Game
         get() = game
 
+    /** ManabuPatch hook: running core name, e.g. "gba_ds". */
+    val manabuCoreId: String
+        get() = systemCoreConfig.coreID.coreName
+
     class Factory(
         private val appContext: Context,
         private val game: Game,

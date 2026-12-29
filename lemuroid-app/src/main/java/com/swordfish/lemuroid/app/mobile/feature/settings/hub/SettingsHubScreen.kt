@@ -13,6 +13,7 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Gamepad
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SportsEsports
@@ -344,6 +345,18 @@ fun SettingsHubScreen(
                 title = stringResource(id = R.string.settings_category_retroachievements),
                 subtitle = raSubtitle,
                 onClick = { navController.navigateToRoute(MainRoute.SETTINGS_RETROACHIEVEMENTS) },
+            )
+        }
+
+        // ManabuPatch hook: Patch section with the Learning screen menu.
+        LemuroidCardSettingsGroup(
+            title = { Text(text = stringResource(id = R.string.settings_hub_group_patch)) },
+        ) {
+            SettingsHubCategoryRow(
+                icon = Icons.Outlined.School,
+                title = stringResource(id = R.string.settings_category_learning_screen),
+                subtitle = stringResource(id = R.string.settings_hub_summary_learning_screen),
+                onClick = { navController.navigateToRoute(MainRoute.SETTINGS_MANABU_LEARNING) },
             )
         }
 

@@ -75,7 +75,7 @@ android {
             dimension = "brand"
             applicationId = "id.manabupatch.app" // ManabuPatch: side-by-side with stock AlphaLemuroid
             versionCode = 200
-            versionName = "2.0.0+mp3" // ManabuPatch follows upstream version
+            versionName = "2.0.0+mp4" // ManabuPatch follows upstream version
         }
 
         create("official") {

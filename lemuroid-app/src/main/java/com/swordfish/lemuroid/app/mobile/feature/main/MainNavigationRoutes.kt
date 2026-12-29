@@ -297,6 +297,12 @@ enum class MainRoute(
         parent = SETTINGS_CONTROLS,
         showBottomNavigation = false,
     ),
+    SETTINGS_MANABU_LEARNING(
+        route = "settings/manabu-learning",
+        titleId = R.string.settings_category_learning_screen,
+        parent = SETTINGS,
+        showBottomNavigation = false,
+    ),
     SETTINGS_ABOUT(
         route = "settings/about",
         titleId = R.string.settings_category_about,

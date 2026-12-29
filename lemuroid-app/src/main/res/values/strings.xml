@@ -1581,6 +1581,9 @@
     <string name="settings_hub_group_app_library">App &amp; Library</string>
     <string name="settings_hub_group_emulation_controls">Emulation &amp; Controls</string>
     <string name="settings_hub_group_online">Scraper &amp; Achievements</string>
+    <string name="settings_hub_group_patch">Patch</string>
+    <string name="settings_category_learning_screen">Learning screen</string>
+    <string name="settings_hub_summary_learning_screen">AI, OCR, Anki &amp; hotkey Learning per core</string>
     <string name="settings_category_library_storage">Library &amp; Storage</string>
     <string name="settings_category_gameplay">Gameplay &amp; Saves</string>
     <string name="settings_category_display">Display &amp; Video</string>
