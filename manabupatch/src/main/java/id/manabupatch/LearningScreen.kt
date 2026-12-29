@@ -157,7 +157,7 @@ fun LearningScreen(
 
         Spacer(modifier = Modifier.weight(1f))
         Text(
-            text = "ManabuPatch M2",
+            text = "ManabuPatch M2.1",
             color = Color(0xFF5C6B7A),
             fontSize = 11.sp,
             style = MaterialTheme.typography.bodySmall,
