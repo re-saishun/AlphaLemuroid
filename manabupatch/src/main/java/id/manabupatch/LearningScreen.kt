@@ -154,7 +154,6 @@ fun LearningScreen(
                     .border(1.dp, CalmAccent, RoundedCornerShape(8.dp))
                     .pointerInput(Unit) {
                         detectDragGestures(
-                            onDragStart = { it.consume() },
                             onDragEnd = onGestureEnd,
                             onDragCancel = onGestureEnd,
                         ) { change, drag -> change.consume(); onDrag(drag) }
@@ -467,7 +466,6 @@ fun ScreenPositionRow() {
     }
 }
 
-@Composable
 @Composable
 private fun BodyText(text: String) =
     Text(text, color = CalmText, fontSize = 10.sp, lineHeight = 17.sp, fontFamily = pixelFont())
