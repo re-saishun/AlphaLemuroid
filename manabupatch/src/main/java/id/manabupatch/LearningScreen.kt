@@ -1,8 +1,9 @@
 package id.manabupatch
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,21 +12,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 private enum class LearningTab(val label: String) {
     CURRENT("⌂ Current"),
@@ -35,19 +42,76 @@ private enum class LearningTab(val label: String) {
 }
 
 /**
- * Learning Screen living in the Secondary slot.
- *
- * M2 scope: the panel, its tabs and the patch toggle are real. OCR capture
- * from the game frame lands next; the Scan button reports that honestly
- * instead of pretending to work.
+ * Learning Screen living in the Secondary slot content rectangle.
+ * Scan captures the game frame, OCRs it (ML Kit Japanese offline, plus
+ * Gemini/Groq when configured), and keeps History/Deck with Anki export.
+ * Hotkey events arrive through ManabuBridge.
  */
 @Composable
 fun LearningScreen(
     profile: ManabuProfile,
     onDisable: () -> Unit,
+    captureFrame: ((Bitmap?) -> Unit) -> Unit = { it(null) },
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var tab by remember { mutableStateOf(LearningTab.CURRENT) }
+    var cursor by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf<String?>(null) }
+    var scanning by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<ScanResult?>(null) }
+    var history by remember { mutableStateOf(ManabuOcr.loadEntries(context, "history_json")) }
+    var deck by remember { mutableStateOf(ManabuOcr.loadEntries(context, "deck_json")) }
+
+    fun scan() {
+        if (scanning) return
+        scanning = true
+        status = "Mengambil frame game…"
+        captureFrame { bitmap ->
+            if (bitmap == null) {
+                scanning = false
+                status = "Gagal mengambil frame game."
+                return@captureFrame
+            }
+            scope.launch {
+                runCatching { ManabuOcr.scan(context, bitmap) }
+                    .onSuccess { scanResult ->
+                        result = scanResult
+                        status = scanResult.note
+                        if (scanResult.sourceText.isNotBlank()) {
+                            ManabuOcr.addEntry(
+                                context,
+                                "history_json",
+                                ScanEntry(
+                                    System.currentTimeMillis(),
+                                    scanResult.sourceText,
+                                    scanResult.translation,
+                                ),
+                            )
+                            history = ManabuOcr.loadEntries(context, "history_json")
+                        }
+                    }
+                    .onFailure { status = "OCR gagal: ${it.message}" }
+                scanning = false
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        ManabuBridge.events.collect { event ->
+            when (event) {
+                "scan" -> {
+                    tab = LearningTab.CURRENT
+                    scan()
+                }
+                "cursor_up" ->
+                    cursor = (cursor - 1).mod(LearningTab.entries.size)
+                "cursor_down" ->
+                    cursor = (cursor + 1).mod(LearningTab.entries.size)
+                "confirm" -> tab = LearningTab.entries[cursor]
+            }
+        }
+    }
 
     Column(
         modifier =
@@ -71,100 +135,202 @@ fun LearningScreen(
             Text(
                 text = profile.systemId.uppercase(),
                 color = Color(0xFF9AA7B4),
-                fontSize = 12.sp,
+                fontSize = 10.sp,
+                fontFamily = FontFamily.Monospace,
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            LearningTab.entries.forEach { entry ->
-                TextButton(onClick = { tab = entry }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            LearningTab.entries.forEachIndexed { index, entry ->
+                TextButton(onClick = {
+                    tab = entry
+                    cursor = index
+                }) {
                     Text(
-                        text = entry.label,
+                        text = (if (index == cursor) "▶" else "") + entry.label,
                         color =
                             if (entry == tab) {
                                 Color(0xFF8FE388)
                             } else {
                                 Color(0xFF9AA7B4)
                             },
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace,
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
-        when (tab) {
-            LearningTab.CURRENT -> {
-                Text(
-                    text = "Learning Screen",
-                    color = Color.White,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text =
-                        if (profile.coreHasSecondScreen) {
-                            "Learning menempati slot Secondary, menggantikan layar bawah. Ikon ⇄ di pojok kanan bawah untuk kembali."
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+        ) {
+            when (tab) {
+                LearningTab.CURRENT -> {
+                    Button(
+                        shape = RoundedCornerShape(0.dp),
+                        onClick = { scan() },
+                        enabled = !scanning,
+                    ) {
+                        Text(
+                            text = if (scanning) "Memindai…" else "Scan teks",
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                        )
+                    }
+                    status?.let {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = it,
+                            color = Color(0xFFFFD479),
+                            fontSize = 10.sp,
+                            fontFamily = FontFamily.Monospace,
+                        )
+                    }
+                    result?.let { scanResult ->
+                        Spacer(modifier = Modifier.height(6.dp))
+                        if (scanResult.sourceText.isBlank()) {
+                            BodyText("Tidak ada teks terbaca. Coba saat dialog tampil.")
                         } else {
-                            "Game di Primary, Learning di Secondary. Ikon ⇄ di pojok kanan bawah untuk menyembunyikan."
-                        },
-                    color = Color(0xFFC7D0DA),
-                    fontSize = 11.sp,
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Button(shape = RoundedCornerShape(0.dp), onClick = { status = "OCR dari frame game: milestone berikutnya." }) {
-                    Text(text = "Scan teks")
+                            BodyText(scanResult.sourceText)
+                            if (scanResult.translation.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                BodyText(scanResult.translation)
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Button(
+                                shape = RoundedCornerShape(0.dp),
+                                onClick = {
+                                    ManabuOcr.addEntry(
+                                        context,
+                                        "deck_json",
+                                        ScanEntry(
+                                            System.currentTimeMillis(),
+                                            scanResult.sourceText,
+                                            scanResult.translation,
+                                        ),
+                                    )
+                                    deck = ManabuOcr.loadEntries(context, "deck_json")
+                                    status = "Masuk Deck."
+                                },
+                            ) {
+                                Text(
+                                    text = "+ Deck",
+                                    fontSize = 11.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                )
+                            }
+                        }
+                    }
                 }
-                status?.let {
+
+                LearningTab.HISTORY -> {
+                    if (history.isEmpty()) {
+                        BodyText("Belum ada riwayat scan.")
+                    } else {
+                        history.forEach { entry ->
+                            EntryRow(entry) {
+                                result = ScanResult(entry.sourceText, entry.translation, "")
+                                tab = LearningTab.CURRENT
+                            }
+                        }
+                    }
+                }
+
+                LearningTab.DECK -> {
+                    if (deck.isEmpty()) {
+                        BodyText("Deck kosong. Scan lalu tekan + Deck.")
+                    } else {
+                        Button(
+                            shape = RoundedCornerShape(0.dp),
+                            onClick = {
+                                status = "CSV: " + ManabuOcr.exportDeckCsv(context)
+                            },
+                        ) {
+                            Text(
+                                text = "Ekspor Anki CSV (${deck.size})",
+                                fontSize = 11.sp,
+                                fontFamily = FontFamily.Monospace,
+                            )
+                        }
+                        status?.let {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = it,
+                                color = Color(0xFFFFD479),
+                                fontSize = 10.sp,
+                                fontFamily = FontFamily.Monospace,
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        deck.forEach { entry -> EntryRow(entry) {} }
+                    }
+                }
+
+                LearningTab.SETTINGS -> {
+                    BodyText(
+                        "Pengaturan lengkap ada di menu app: Patch > Learning screen " +
+                            "(AI, OCR, Anki, hotkey per core).",
+                    )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(text = it, color = Color(0xFFFFD479), fontSize = 12.sp)
-                }
-            }
-
-            LearningTab.HISTORY ->
-                Text(
-                    text = "Belum ada riwayat scan.",
-                    color = Color(0xFFC7D0DA),
-                    fontSize = 11.sp,
-                )
-
-            LearningTab.DECK ->
-                Text(
-                    text = "Deck kosong. Hasil scan nanti masuk sini dan bisa diekspor ke Anki.",
-                    color = Color(0xFFC7D0DA),
-                    fontSize = 11.sp,
-                )
-
-            LearningTab.SETTINGS -> {
-                Text(
-                    text = "Pengaturan ManabuPatch",
-                    color = Color.White,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "Matikan patch untuk kembali ke tampilan AlphaLemuroid polos.",
-                    color = Color(0xFFC7D0DA),
-                    fontSize = 11.sp,
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Button(shape = RoundedCornerShape(0.dp), onClick = onDisable) {
-                    Text(text = "Matikan ManabuPatch")
+                    Button(
+                        shape = RoundedCornerShape(0.dp),
+                        onClick = onDisable,
+                    ) {
+                        Text(
+                            text = "Matikan ManabuPatch",
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                        )
+                    }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.weight(1f))
         Text(
-            text = "ManabuPatch M2.3",
+            text = "ManabuPatch M3",
             color = Color(0xFF5C6B7A),
-            fontSize = 11.sp,
-            style = MaterialTheme.typography.bodySmall,
+            fontSize = 9.sp,
+            fontFamily = FontFamily.Monospace,
         )
     }
+}
+
+@Composable
+private fun BodyText(text: String) {
+    Text(
+        text = text,
+        color = Color(0xFFC7D0DA),
+        fontSize = 11.sp,
+        fontFamily = FontFamily.Monospace,
+    )
+}
+
+@Composable
+private fun EntryRow(entry: ScanEntry, onClick: () -> Unit) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onClick() }
+                .border(1.dp, Color(0xFF2E7D32))
+                .padding(6.dp),
+    ) {
+        BodyText(entry.sourceText.lineSequence().firstOrNull().orEmpty())
+        if (entry.translation.isNotBlank()) {
+            Text(
+                text = entry.translation.lineSequence().firstOrNull().orEmpty(),
+                color = Color(0xFF9AA7B4),
+                fontSize = 10.sp,
+                fontFamily = FontFamily.Monospace,
+            )
+        }
+    }
+    Spacer(modifier = Modifier.height(4.dp))
 }

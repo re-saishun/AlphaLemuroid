@@ -76,6 +76,7 @@ fun BaseGameScreen(
             ManabuSplit(
                 systemId = viewModel.gameForLoading.systemId,
                 coreId = viewModel.manabuCoreId,
+                captureFrame = viewModel::manabuCaptureFrame,
             ) {
                 gameScreen(viewModel)
             }

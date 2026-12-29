@@ -70,6 +70,7 @@ import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import gg.padkit.ids.Id
 import gg.padkit.inputevents.InputEvent
+import id.manabupatch.ManabuBridge
 import gg.padkit.inputstate.InputState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -1523,7 +1524,36 @@ class BaseGameScreenViewModel(
         }
     }
 
+    /** ManabuPatch hook: capture the current game frame for Learning OCR. */
+    fun manabuCaptureFrame(onResult: (android.graphics.Bitmap?) -> Unit) {
+        val gameView = retroGameView.retroGameView
+        if (gameView == null) {
+            onResult(null)
+            return
+        }
+        viewModelScope.launch {
+            val cropViewport =
+                withContext(Dispatchers.Default) {
+                    runCatching { gameView.getRenderedViewport(useEmulationThread = true) }
+                        .getOrNull() ?: gameView.viewport
+                }
+            onResult(
+                gameView.takeScreenshot(
+                    maxResolution = null,
+                    retries = 3,
+                    cropViewport = cropViewport,
+                ),
+            )
+        }
+    }
+
     fun handleVirtualInputEvent(events: List<InputEvent>) {
+        // ManabuPatch hook: Learning hotkeys (touch controls).
+        val consumed =
+            events.filterIsInstance<InputEvent.Button>().any { button ->
+                ManabuBridge.onButton(appContext, manabuCoreId, button.id, button.pressed)
+            }
+        if (consumed) return
         touchControls.handleVirtualInputEvent(events)
     }
 
@@ -1589,6 +1619,13 @@ class BaseGameScreenViewModel(
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
+        // ManabuPatch hook: Learning hotkeys (physical gamepad/keyboard).
+        val pressed = event.action == KeyEvent.ACTION_DOWN
+        if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
+            if (ManabuBridge.onButton(appContext, manabuCoreId, keyCode, pressed)) {
+                return true
+            }
+        }
         return inputs.sendKeyEvent(keyCode, event)
     }
 

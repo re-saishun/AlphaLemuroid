@@ -2,6 +2,7 @@ package id.manabupatch
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -81,6 +82,7 @@ object ManabuPrefs {
 fun ManabuSplit(
     systemId: String?,
     coreId: String? = null,
+    captureFrame: ((Bitmap?) -> Unit) -> Unit = { it(null) },
     gameContent: @Composable () -> Unit,
 ) {
     val profile = remember(systemId) { ManabuProfiles.forSystem(systemId) }
@@ -106,6 +108,20 @@ fun ManabuSplit(
     val sideBySide = dual || landscape
     val showLearning = patchEnabled && learningShown
 
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        ManabuBridge.events.collect { event ->
+            if (event == "toggle_second") {
+                if (!patchEnabled) {
+                    ManabuPrefs.setEnabled(context, true)
+                    patchEnabled = true
+                    learningShown = true
+                } else {
+                    learningShown = !learningShown
+                }
+            }
+        }
+    }
+
     Layout(
         modifier = Modifier.fillMaxSize().background(Color.Black),
         content = {
@@ -113,6 +129,7 @@ fun ManabuSplit(
             Box(modifier = Modifier.fillMaxSize()) {
                 LearningScreen(
                     profile = profile,
+                    captureFrame = captureFrame,
                     onDisable = {
                         ManabuPrefs.setEnabled(context, false)
                         patchEnabled = false
