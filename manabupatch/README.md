@@ -52,13 +52,18 @@ Cara panggil yang diterima:
 - extras sistem (opsional): `system` / `platform` / `core` / `emulator`
   (nilai: gba, gb, gbc, nds, 3ds, psp, psvita/vita, nama penuh, nama core)
 
-Konfigurasi RetroHrai! (sekali pasang): buat Custom Platform per sistem
-(mis. GBA, NDS), emulator = ManabuPatch (id.manabupatch.app.debug),
-ekstensi .gba/.gb/.gbc atau .nds, metode launch = kirim file ROM ke app
-(ACTION_VIEW). Pilih game di RetroHrai -> langsung masuk game + Learning
-overlay; keluar game -> balik ke RetroHrai. .gba/.gb/.gbc otomatis core
-GBA DS, .nds core NDS. Game belum ada di library tetap boot langsung
-(diimpor satu file itu).
+Konfigurasi RetroHrai! (sekali pasang): buat Custom Platform per sistem,
+emulator = ManabuPatch (id.manabupatch.app.debug), metode launch = kirim
+file ROM ke app (ACTION_VIEW). Contoh: GBA ekstensi .gba/.gb/.gbc,
+NDS .nds, PSP .iso/.cso/.pbp, PS1 .cue/.chd/.pbp, SNES .sfc/.smc,
+NES .nes, 3DS .3ds/.cci, PS Vita .vpk — pola yang sama untuk SEMUA
+platform Alpha (46 sistem): ekstensi dikenali dari registry sistem Alpha,
+core default sistem itu yang jalan; khusus .gba/.gb/.gbc otomatis core
+GBA DS patch. Ekstensi ambigu (.zip/.iso/.bin) tambahkan extra system
+(mis. --es system psp) atau pastikan game sudah ada di library.
+Pilih game di RetroHrai -> langsung masuk game + Learning overlay;
+keluar game -> balik ke RetroHrai. Game belum ada di library tetap boot
+langsung (diimpor satu file itu).
 
 Contoh manual (am start):
 ```

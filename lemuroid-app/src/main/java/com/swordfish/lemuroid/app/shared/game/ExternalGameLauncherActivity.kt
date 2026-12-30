@@ -187,8 +187,22 @@ class ExternalGameLauncherActivity : ImmersiveActivity() {
         fileName: String,
         systemHint: String?,
     ): Game? {
+        // Semua platform Alpha: ekstensi -> sistem lewat registry GameSystem
+        // Alpha sendiri (uniqueExtensions dulu, lalu supportedExtensions),
+        // core default sistem itu yang jalan. GB/GBC/GBA khusus core GBA DS.
+        val ext = fileName.substringAfterLast('.', "").lowercase()
+        val registrySystem =
+            if (ext in listOf("gb", "gbc", "gba")) {
+                "gba"
+            } else {
+                val systems = com.swordfish.lemuroid.lib.library.GameSystem.all()
+                (systems.firstOrNull { ext in it.uniqueExtensions }
+                    ?: systems.firstOrNull { ext in it.supportedExtensions })
+                    ?.id?.dbname
+            }
         val systemId =
             systemHint
+                ?: registrySystem
                 ?: id.manabupatch.ManabuExternalLaunch.systemFromExtension(fileName)
                 ?: return null
         // Simpan izin baca content:// kalau frontend memberi grant persisten.

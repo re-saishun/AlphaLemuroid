@@ -68,8 +68,19 @@ object ManabuExternalLaunch {
     }
 
     /** Nama sistem/core dari frontend -> SystemID dbname Alpha. */
+    // Semua SystemID dbname Alpha (46 sistem) diterima apa adanya.
+    private val ALL_DB_NAMES = setOf(
+        "nes", "snes", "md", "gb", "gbc", "gba", "n64", "sms", "psp", "nds",
+        "gg", "atari2600", "psx", "fbneo", "mame2003plus", "pce", "lynx",
+        "atari7800", "scd", "ngp", "ngc", "ws", "wsc", "dos", "3ds", "32x",
+        "sg1000", "sgx", "vb", "pokemini", "vectrex", "dreamcast", "saturn",
+        "coleco", "atari5200", "3do", "atarijaguar", "atari800", "pcecd",
+        "msx", "msx2", "gc", "wii", "psvita", "ps2", "j2me",
+    )
+
     fun mapSystem(raw: String): String? {
         val s = raw.lowercase().replace(Regex("[^a-z0-9]"), "")
+        if (s in ALL_DB_NAMES) return s
         return when (s) {
             "gba", "gameboyadvance", "nintendogameboyadvance", "mgba", "gbads" -> "gba"
             "gb", "gameboy", "nintendogameboy" -> "gb"
