@@ -83,6 +83,19 @@
                     android:pathPattern="/play-game/id/.*"
                     android:scheme="lemuroid" />
             </intent-filter>
+            <!-- ManabuPatch: panggilan dari frontend emulator lain. -->
+            <intent-filter>
+                <action android:name="id.manabupatch.action.LAUNCH_GAME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
         </activity>
 
         <activity

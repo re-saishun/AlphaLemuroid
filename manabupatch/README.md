@@ -37,3 +37,27 @@ ManabuPatch terisolasi di modul Gradle `:manabupatch` (paket
 
 Update Alpha baru: ambil base baru, pasang ulang modul + hook di atas,
 build CI, tes GBA+NDS, rilis `<versi Alpha>+mpN`.
+14. `ExternalGameLauncherActivity.kt` + `GameDao.kt` (query fileName) +
+    `AndroidManifest.xml` — launch dari frontend eksternal
+    (`ManabuExternalLaunch.kt` di modul yang parse intent-nya).
+
+## Dipanggil dari frontend lain (Daijisho / ES-DE / dll)
+Package debug: `id.manabupatch.app.debug`
+Activity: `com.swordfish.lemuroid.app.shared.game.ExternalGameLauncherActivity`
+
+Cara panggil yang diterima:
+- `ACTION_VIEW` data `file:///path/rom.gba` atau `content://...`
+- action `id.manabupatch.action.LAUNCH_GAME`
+- extras path ROM: `ROM` / `rom` / `romPath` / `path` / `file` / `uri` / `gamePath`
+- extras sistem (opsional): `system` / `platform` / `core` / `emulator`
+  (nilai: gba, gb, gbc, nds, 3ds, psp, psvita/vita, nama penuh, nama core)
+
+Contoh Daijisho (custom player / am start):
+```
+am start -n id.manabupatch.app.debug/com.swordfish.lemuroid.app.shared.game.ExternalGameLauncherActivity -a android.intent.action.VIEW -d file://{file.path} --es ROM {file.path}
+```
+ES-DE: arahkan emulator command ke activity di atas dengan `%ROM%` sebagai
+data/extra ROM. ROM yang sudah ada di library langsung jalan; yang belum
+ada diimpor satu file itu (sistem ditebak dari ekstensi/extra), jadi
+save & setting tetap tersimpan. Shortcut lama `lemuroid://.../play-game/id/<id>`
+tetap jalan.

@@ -50,6 +50,10 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE fileUri = :fileUri")
     fun selectByFileUri(fileUri: String): Game?
 
+    // ManabuPatch: cari game dari frontend eksternal berdasarkan nama file.
+    @Query("SELECT * FROM games WHERE fileName = :fileName")
+    fun selectByFileName(fileName: String): List<Game>
+
     @Query("SELECT * FROM games WHERE lastIndexedAt < :lastIndexedAt")
     fun selectByLastIndexedAtLessThan(lastIndexedAt: Long): List<Game>
 

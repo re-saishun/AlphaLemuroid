@@ -70,13 +70,21 @@ class ExternalGameLauncherActivity : ImmersiveActivity() {
         findViewById<ProgressBar>(R.id.progressBar)?.indeterminateTintList =
             ColorStateList.valueOf(colors.primary.toArgb())
         if (savedInstanceState == null) {
-            val gameId = intent.data?.pathSegments?.let { it[it.size - 1].toInt() }!!
+            // ManabuPatch: terima juga panggilan frontend eksternal (ROM path/URI).
+            val request = id.manabupatch.ManabuExternalLaunch.parse(intent)
 
             lifecycleScope.launch {
                 loadingState.value = true
                 try {
-                    loadGame(gameId)
+                    when (request) {
+                        is id.manabupatch.ManabuExternalLaunch.Result.Shortcut ->
+                            loadGame(request.gameId)
+                        is id.manabupatch.ManabuExternalLaunch.Result.Rom ->
+                            loadRom(request.uri, request.systemId)
+                        else -> displayRomErrorMessage("Intent tidak dikenali.")
+                    }
                 } catch (e: Throwable) {
+                    Timber.e(e, "ManabuPatch external launch failed")
                     displayErrorMessage()
                 }
                 loadingState.value = false
@@ -117,6 +125,94 @@ class ExternalGameLauncherActivity : ImmersiveActivity() {
         if (!gameLaunchSuccessful) {
             finish()
         }
+    }
+
+    // ManabuPatch: resolusi ROM dari frontend eksternal.
+    private suspend fun loadRom(
+        uri: android.net.Uri,
+        systemHint: String?,
+    ) {
+        waitPendingOperations()
+        val dao = retrogradeDatabase.gameDao()
+        val fileName = id.manabupatch.ManabuExternalLaunch.fileNameOf(uri)
+        val game =
+            withContext(Dispatchers.IO) {
+                // 1) Sudah ada di library? Cocokkan URI persis, lalu nama file.
+                val candidates =
+                    listOfNotNull(
+                        uri.toString(),
+                        uri.path?.let { android.net.Uri.fromFile(java.io.File(it)).toString() },
+                        uri.path,
+                    ).distinct()
+                candidates.firstNotNullOfOrNull { dao.selectByFileUri(it) }
+                    ?: dao.selectByFileName(fileName)
+                        .let { matches ->
+                            matches.firstOrNull { systemHint == null || it.systemId == systemHint }
+                                ?: matches.firstOrNull()
+                        }
+                    // 2) Belum ada: impor satu file ini ke library lalu jalankan.
+                    ?: importSingleRom(uri, fileName, systemHint)
+            }
+        if (game == null) {
+            displayRomErrorMessage(
+                "ROM \"$fileName\" belum ada di library ManabuPatch dan sistemnya " +
+                    "tidak dikenali dari ekstensi. Tambahkan folder ROM dulu di " +
+                    "ManabuPatch (Library), lalu panggil lagi dari frontend.",
+            )
+            return
+        }
+        delay(animationDuration().toLong())
+        val ok =
+            gameLauncher.launchGameAsync(
+                this,
+                game,
+                true,
+                TVHelper.isTV(applicationContext),
+                onLaunchRejected = { finish() },
+            )
+        if (!ok) finish()
+    }
+
+    private fun importSingleRom(
+        uri: android.net.Uri,
+        fileName: String,
+        systemHint: String?,
+    ): Game? {
+        val systemId =
+            systemHint
+                ?: id.manabupatch.ManabuExternalLaunch.systemFromExtension(fileName)
+                ?: return null
+        // Simpan izin baca content:// kalau frontend memberi grant persisten.
+        if (uri.scheme == "content") {
+            runCatching {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            }
+        }
+        val now = System.currentTimeMillis()
+        val game =
+            Game(
+                fileName = fileName,
+                fileUri = uri.toString(),
+                title = fileName.substringBeforeLast('.'),
+                systemId = systemId,
+                developer = null,
+                coverFrontUrl = null,
+                lastIndexedAt = now,
+            )
+        val id = retrogradeDatabase.gameDao().insert(listOf(game)).firstOrNull() ?: return null
+        return game.copy(id = id.toInt())
+    }
+
+    private fun displayRomErrorMessage(message: String) {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("ManabuPatch")
+            .setMessage(message)
+            .setPositiveButton(R.string.ok) { _, _ -> finish() }
+            .setOnCancelListener { finish() }
+            .show()
     }
 
     private suspend fun waitPendingOperations() {
