@@ -161,6 +161,15 @@ class ExternalGameLauncherActivity : ImmersiveActivity() {
             )
             return
         }
+        // ManabuPatch/RetroHrai: .gba/.gb/.gbc selalu core GBA DS.
+        if (game.systemId == "gba") {
+            runCatching {
+                coresSelection.updateCoreConfigForSystem(
+                    com.swordfish.lemuroid.lib.library.GameSystem.findById("gba"),
+                    com.swordfish.lemuroid.lib.library.CoreID.GBA_DS,
+                )
+            }
+        }
         delay(animationDuration().toLong())
         val ok =
             gameLauncher.launchGameAsync(
@@ -276,7 +285,8 @@ class ExternalGameLauncherActivity : ImmersiveActivity() {
                             }
                         }
                     } else {
-                        finish()
+                        // ManabuPatch: keluar game balik ke frontend (RetroHrai), task bersih.
+                        finishAndRemoveTask()
                     }
                 }
             }

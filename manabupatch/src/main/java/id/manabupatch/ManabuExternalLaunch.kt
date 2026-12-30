@@ -17,7 +17,7 @@ import java.io.File
 object ManabuExternalLaunch {
     const val ACTION_LAUNCH_GAME = "id.manabupatch.action.LAUNCH_GAME"
 
-    private val ROM_KEYS = listOf("ROM", "rom", "romPath", "path", "file", "uri", "gamePath")
+    private val ROM_KEYS = listOf("ROM", "rom", "romPath", "PATH", "path", "filePath", "file", "uri", "gamePath")
     private val SYSTEM_KEYS = listOf("system", "platform", "core", "emulator")
 
     sealed interface Result {
@@ -109,8 +109,8 @@ object ManabuExternalLaunch {
         val ext = fileName.substringAfterLast('.', "").lowercase()
         return when (ext) {
             "gba" -> "gba"
-            "gb" -> "gb"
-            "gbc" -> "gbc"
+            // RetroHrai: GB/GBC juga lewat core GBA DS (dual-screen patch)
+            "gb", "gbc" -> "gba"
             "nds", "dsi", "ids" -> "nds"
             "3ds", "cci", "cxi", "cia" -> "3ds"
             "cso", "pbp" -> "psp"

@@ -41,7 +41,7 @@ build CI, tes GBA+NDS, rilis `<versi Alpha>+mpN`.
     `AndroidManifest.xml` — launch dari frontend eksternal
     (`ManabuExternalLaunch.kt` di modul yang parse intent-nya).
 
-## Dipanggil dari frontend lain (Daijisho / ES-DE / dll)
+## Dipanggil dari RetroHrai! / frontend lain
 Package debug: `id.manabupatch.app.debug`
 Activity: `com.swordfish.lemuroid.app.shared.game.ExternalGameLauncherActivity`
 
@@ -52,7 +52,15 @@ Cara panggil yang diterima:
 - extras sistem (opsional): `system` / `platform` / `core` / `emulator`
   (nilai: gba, gb, gbc, nds, 3ds, psp, psvita/vita, nama penuh, nama core)
 
-Contoh Daijisho (custom player / am start):
+Konfigurasi RetroHrai! (sekali pasang): buat Custom Platform per sistem
+(mis. GBA, NDS), emulator = ManabuPatch (id.manabupatch.app.debug),
+ekstensi .gba/.gb/.gbc atau .nds, metode launch = kirim file ROM ke app
+(ACTION_VIEW). Pilih game di RetroHrai -> langsung masuk game + Learning
+overlay; keluar game -> balik ke RetroHrai. .gba/.gb/.gbc otomatis core
+GBA DS, .nds core NDS. Game belum ada di library tetap boot langsung
+(diimpor satu file itu).
+
+Contoh manual (am start):
 ```
 am start -n id.manabupatch.app.debug/com.swordfish.lemuroid.app.shared.game.ExternalGameLauncherActivity -a android.intent.action.VIEW -d file://{file.path} --es ROM {file.path}
 ```
