@@ -1,0 +1,1100 @@
+{
+  "schema": 1,
+  "source": "extracted from GameSystem.kt + CoreID.kt (AlphaLemuroid/Lemuroid-Frontend Android)",
+  "core_delivery": "download_on_demand",
+  "cores": [
+    {
+      "id": "a5200",
+      "display_name": "a5200",
+      "android_file": "liba5200_libretro_android.so",
+      "linux_file": "a5200_libretro.so",
+      "windows_file": "a5200_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "armsx2",
+      "display_name": "ARMSX2",
+      "android_file": "libarmsx2_libretro_android.so",
+      "linux_file": "armsx2_libretro.so",
+      "windows_file": "armsx2_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "atari800",
+      "display_name": "Atari800",
+      "android_file": "libatari800_libretro_android.so",
+      "linux_file": "atari800_libretro.so",
+      "windows_file": "atari800_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "azahar",
+      "display_name": "Azahar",
+      "android_file": "libazahar_libretro_android.so",
+      "linux_file": "azahar_libretro.so",
+      "windows_file": "azahar_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "bluemsx",
+      "display_name": "blueMSX",
+      "android_file": "libbluemsx_libretro_android.so",
+      "linux_file": "bluemsx_libretro.so",
+      "windows_file": "bluemsx_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "citra",
+      "display_name": "Citra",
+      "android_file": "libcitra_libretro_android.so",
+      "linux_file": "citra_libretro.so",
+      "windows_file": "citra_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "desmume",
+      "display_name": "DeSmuME (Deprecated)",
+      "android_file": "libdesmume_libretro_android.so",
+      "linux_file": "desmume_libretro.so",
+      "windows_file": "desmume_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "dolphin",
+      "display_name": "Dolphin",
+      "android_file": "libdolphin_libretro_android.so",
+      "linux_file": "dolphin_libretro.so",
+      "windows_file": "dolphin_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "dosbox_pure",
+      "display_name": "DosBox Pure",
+      "android_file": "libdosbox_pure_libretro_android.so",
+      "linux_file": "dosbox_pure_libretro.so",
+      "windows_file": "dosbox_pure_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "fbneo",
+      "display_name": "FBNeo",
+      "android_file": "libfbneo_libretro_android.so",
+      "linux_file": "fbneo_libretro.so",
+      "windows_file": "fbneo_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "fceumm",
+      "display_name": "FCEUmm",
+      "android_file": "libfceumm_libretro_android.so",
+      "linux_file": "fceumm_libretro.so",
+      "windows_file": "fceumm_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "flycast",
+      "display_name": "Flycast",
+      "android_file": "libflycast_libretro_android.so",
+      "linux_file": "flycast_libretro.so",
+      "windows_file": "flycast_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "gambatte",
+      "display_name": "Gambatte",
+      "android_file": "libgambatte_libretro_android.so",
+      "linux_file": "gambatte_libretro.so",
+      "windows_file": "gambatte_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "gearcoleco",
+      "display_name": "Gearcoleco",
+      "android_file": "libgearcoleco_libretro_android.so",
+      "linux_file": "gearcoleco_libretro.so",
+      "windows_file": "gearcoleco_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "gearsystem",
+      "display_name": "Gearsystem",
+      "android_file": "libgearsystem_libretro_android.so",
+      "linux_file": "gearsystem_libretro.so",
+      "windows_file": "gearsystem_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "genesis_plus_gx",
+      "display_name": "Genesis Plus GX",
+      "android_file": "libgenesis_plus_gx_libretro_android.so",
+      "linux_file": "genesis_plus_gx_libretro.so",
+      "windows_file": "genesis_plus_gx_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "handy",
+      "display_name": "Handy",
+      "android_file": "libhandy_libretro_android.so",
+      "linux_file": "handy_libretro.so",
+      "windows_file": "handy_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "mame2003_plus",
+      "display_name": "MAME2003 Plus",
+      "android_file": "libmame2003_plus_libretro_android.so",
+      "linux_file": "mame2003_plus_libretro.so",
+      "windows_file": "mame2003_plus_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "mednafen_ngp",
+      "display_name": "Mednafen NGP",
+      "android_file": "libmednafen_ngp_libretro_android.so",
+      "linux_file": "mednafen_ngp_libretro.so",
+      "windows_file": "mednafen_ngp_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "mednafen_pce_fast",
+      "display_name": "PCEFast",
+      "android_file": "libmednafen_pce_fast_libretro_android.so",
+      "linux_file": "mednafen_pce_fast_libretro.so",
+      "windows_file": "mednafen_pce_fast_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "mednafen_supergrafx",
+      "display_name": "Beetle SuperGrafx",
+      "android_file": "libmednafen_supergrafx_libretro_android.so",
+      "linux_file": "mednafen_supergrafx_libretro.so",
+      "windows_file": "mednafen_supergrafx_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "mednafen_vb",
+      "display_name": "Beetle VB",
+      "android_file": "libmednafen_vb_libretro_android.so",
+      "linux_file": "mednafen_vb_libretro.so",
+      "windows_file": "mednafen_vb_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "mednafen_wswan",
+      "display_name": "Beetle Cygne",
+      "android_file": "libmednafen_wswan_libretro_android.so",
+      "linux_file": "mednafen_wswan_libretro.so",
+      "windows_file": "mednafen_wswan_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "melonds",
+      "display_name": "melonDS DS",
+      "android_file": "libmelonds_libretro_android.so",
+      "linux_file": "melonds_libretro.so",
+      "windows_file": "melonds_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "mgba",
+      "display_name": "mGBA",
+      "android_file": "libmgba_libretro_android.so",
+      "linux_file": "mgba_libretro.so",
+      "windows_file": "mgba_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "mupen64plus_next_gles3",
+      "display_name": "Mupen64Plus",
+      "android_file": "libmupen64plus_next_gles3_libretro_android.so",
+      "linux_file": "mupen64plus_next_gles3_libretro.so",
+      "windows_file": "mupen64plus_next_gles3_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "nano_j2me",
+      "display_name": "nano_j2me",
+      "android_file": "libnano_j2me_libretro_android.so",
+      "linux_file": "nano_j2me_libretro.so",
+      "windows_file": "nano_j2me_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "opera",
+      "display_name": "Opera",
+      "android_file": "libopera_libretro_android.so",
+      "linux_file": "opera_libretro.so",
+      "windows_file": "opera_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "pcsx_rearmed",
+      "display_name": "PCSX-ReARMed",
+      "android_file": "libpcsx_rearmed_libretro_android.so",
+      "linux_file": "pcsx_rearmed_libretro.so",
+      "windows_file": "pcsx_rearmed_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "picodrive",
+      "display_name": "PicoDrive",
+      "android_file": "libpicodrive_libretro_android.so",
+      "linux_file": "picodrive_libretro.so",
+      "windows_file": "picodrive_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "pokemini",
+      "display_name": "PokeMini",
+      "android_file": "libpokemini_libretro_android.so",
+      "linux_file": "pokemini_libretro.so",
+      "windows_file": "pokemini_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "ppsspp",
+      "display_name": "PPSSPP",
+      "android_file": "libppsspp_libretro_android.so",
+      "linux_file": "ppsspp_libretro.so",
+      "windows_file": "ppsspp_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "prosystem",
+      "display_name": "ProSystem",
+      "android_file": "libprosystem_libretro_android.so",
+      "linux_file": "prosystem_libretro.so",
+      "windows_file": "prosystem_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "snes9x",
+      "display_name": "Snes9x",
+      "android_file": "libsnes9x_libretro_android.so",
+      "linux_file": "snes9x_libretro.so",
+      "windows_file": "snes9x_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "stella",
+      "display_name": "Stella",
+      "android_file": "libstella_libretro_android.so",
+      "linux_file": "stella_libretro.so",
+      "windows_file": "stella_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "swanstation",
+      "display_name": "SwanStation",
+      "android_file": "libswanstation_libretro_android.so",
+      "linux_file": "swanstation_libretro.so",
+      "windows_file": "swanstation_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "vecx",
+      "display_name": "vecx",
+      "android_file": "libvecx_libretro_android.so",
+      "linux_file": "vecx_libretro.so",
+      "windows_file": "vecx_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "virtualjaguar",
+      "display_name": "Virtual Jaguar",
+      "android_file": "libvirtualjaguar_libretro_android.so",
+      "linux_file": "virtualjaguar_libretro.so",
+      "windows_file": "virtualjaguar_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "vita3k",
+      "display_name": "Vita3K",
+      "android_file": "libvita3k_libretro_android.so",
+      "linux_file": "vita3k_libretro.so",
+      "windows_file": "vita3k_libretro.dll",
+      "delivery": "download_on_demand"
+    },
+    {
+      "id": "yabasanshiro",
+      "display_name": "YabaSanshiro",
+      "android_file": "libyabasanshiro_libretro_android.so",
+      "linux_file": "yabasanshiro_libretro.so",
+      "windows_file": "yabasanshiro_libretro.dll",
+      "delivery": "download_on_demand"
+    }
+  ],
+  "systems": [
+    {
+      "id": "atari2600",
+      "libretro_full_name": "Atari - 2600",
+      "cores": [
+        "stella"
+      ],
+      "default_core": "stella",
+      "unique_extensions": [
+        "a26"
+      ],
+      "supported_extensions": [
+        "a26"
+      ]
+    },
+    {
+      "id": "nes",
+      "libretro_full_name": "Nintendo - Nintendo Entertainment System",
+      "cores": [
+        "fceumm"
+      ],
+      "default_core": "fceumm",
+      "unique_extensions": [
+        "nes"
+      ],
+      "supported_extensions": [
+        "nes"
+      ]
+    },
+    {
+      "id": "snes",
+      "libretro_full_name": "Nintendo - Super Nintendo Entertainment System",
+      "cores": [
+        "snes9x"
+      ],
+      "default_core": "snes9x",
+      "unique_extensions": [
+        "smc",
+        "sfc",
+        "fig",
+        "bs"
+      ],
+      "supported_extensions": [
+        "smc",
+        "sfc",
+        "fig",
+        "bs"
+      ]
+    },
+    {
+      "id": "sms",
+      "libretro_full_name": "Sega - Master System - Mark III",
+      "cores": [
+        "genesis_plus_gx"
+      ],
+      "default_core": "genesis_plus_gx",
+      "unique_extensions": [
+        "sms"
+      ],
+      "supported_extensions": [
+        "sms"
+      ]
+    },
+    {
+      "id": "genesis",
+      "libretro_full_name": "Sega - Mega Drive - Genesis",
+      "cores": [
+        "genesis_plus_gx"
+      ],
+      "default_core": "genesis_plus_gx",
+      "unique_extensions": [
+        "gen",
+        "smd",
+        "md"
+      ],
+      "supported_extensions": [
+        "gen",
+        "smd",
+        "md"
+      ]
+    },
+    {
+      "id": "segacd",
+      "libretro_full_name": "Sega - Mega-CD - Sega CD",
+      "cores": [
+        "genesis_plus_gx"
+      ],
+      "default_core": "genesis_plus_gx",
+      "unique_extensions": [],
+      "supported_extensions": [
+        "cue",
+        "iso",
+        "chd"
+      ]
+    },
+    {
+      "id": "gg",
+      "libretro_full_name": "Sega - Game Gear",
+      "cores": [
+        "genesis_plus_gx"
+      ],
+      "default_core": "genesis_plus_gx",
+      "unique_extensions": [
+        "gg"
+      ],
+      "supported_extensions": [
+        "gg"
+      ]
+    },
+    {
+      "id": "gb",
+      "libretro_full_name": "Nintendo - Game Boy",
+      "cores": [
+        "gambatte"
+      ],
+      "default_core": "gambatte",
+      "unique_extensions": [
+        "gb"
+      ],
+      "supported_extensions": [
+        "gb"
+      ]
+    },
+    {
+      "id": "gbc",
+      "libretro_full_name": "Nintendo - Game Boy Color",
+      "cores": [
+        "gambatte"
+      ],
+      "default_core": "gambatte",
+      "unique_extensions": [
+        "gbc"
+      ],
+      "supported_extensions": [
+        "gbc"
+      ]
+    },
+    {
+      "id": "gba",
+      "libretro_full_name": "Nintendo - Game Boy Advance",
+      "cores": [
+        "mgba"
+      ],
+      "default_core": "mgba",
+      "unique_extensions": [
+        "gba"
+      ],
+      "supported_extensions": [
+        "gba"
+      ]
+    },
+    {
+      "id": "n64",
+      "libretro_full_name": "Nintendo - Nintendo 64",
+      "cores": [
+        "mupen64plus_next_gles3"
+      ],
+      "default_core": "mupen64plus_next_gles3",
+      "unique_extensions": [
+        "n64",
+        "z64"
+      ],
+      "supported_extensions": [
+        "n64",
+        "z64"
+      ]
+    },
+    {
+      "id": "psx",
+      "libretro_full_name": "Sony - PlayStation",
+      "cores": [
+        "pcsx_rearmed",
+        "swanstation"
+      ],
+      "default_core": "pcsx_rearmed",
+      "unique_extensions": [],
+      "supported_extensions": [
+        "iso",
+        "pbp",
+        "chd",
+        "cue",
+        "m3u"
+      ]
+    },
+    {
+      "id": "psp",
+      "libretro_full_name": "Sony - PlayStation Portable",
+      "cores": [
+        "ppsspp"
+      ],
+      "default_core": "ppsspp",
+      "unique_extensions": [],
+      "supported_extensions": [
+        "iso",
+        "cso",
+        "pbp",
+        "chd"
+      ]
+    },
+    {
+      "id": "fbneo",
+      "libretro_full_name": "FBNeo - Arcade Games",
+      "cores": [
+        "fbneo"
+      ],
+      "default_core": "fbneo",
+      "unique_extensions": [],
+      "supported_extensions": [
+        "zip"
+      ]
+    },
+    {
+      "id": "mame2003plus",
+      "libretro_full_name": "MAME 2003-Plus",
+      "cores": [
+        "mame2003_plus"
+      ],
+      "default_core": "mame2003_plus",
+      "unique_extensions": [],
+      "supported_extensions": [
+        "zip"
+      ]
+    },
+    {
+      "id": "nds",
+      "libretro_full_name": "Nintendo - Nintendo DS",
+      "cores": [
+        "desmume",
+        "melonds"
+      ],
+      "default_core": "desmume",
+      "unique_extensions": [
+        "nds"
+      ],
+      "supported_extensions": [
+        "nds"
+      ]
+    },
+    {
+      "id": "atari7800",
+      "libretro_full_name": "Atari - 7800",
+      "cores": [
+        "prosystem"
+      ],
+      "default_core": "prosystem",
+      "unique_extensions": [
+        "a78"
+      ],
+      "supported_extensions": [
+        "bin"
+      ]
+    },
+    {
+      "id": "lynx",
+      "libretro_full_name": "Atari - Lynx",
+      "cores": [
+        "handy"
+      ],
+      "default_core": "handy",
+      "unique_extensions": [
+        "lnx"
+      ],
+      "supported_extensions": [
+        "lnx"
+      ]
+    },
+    {
+      "id": "pc_engine",
+      "libretro_full_name": "NEC - PC Engine - TurboGrafx 16",
+      "cores": [
+        "mednafen_pce_fast"
+      ],
+      "default_core": "mednafen_pce_fast",
+      "unique_extensions": [
+        "pce"
+      ],
+      "supported_extensions": [
+        "bin"
+      ]
+    },
+    {
+      "id": "pc_engine_cd",
+      "libretro_full_name": "NEC - PC Engine CD - TurboGrafx-CD",
+      "cores": [
+        "mednafen_pce_fast"
+      ],
+      "default_core": "mednafen_pce_fast",
+      "unique_extensions": [],
+      "supported_extensions": [
+        "chd",
+        "cue",
+        "ccd",
+        "m3u"
+      ]
+    },
+    {
+      "id": "ngp",
+      "libretro_full_name": "SNK - Neo Geo Pocket",
+      "cores": [
+        "mednafen_ngp"
+      ],
+      "default_core": "mednafen_ngp",
+      "unique_extensions": [
+        "ngp"
+      ],
+      "supported_extensions": [
+        "ngp",
+        "npc"
+      ]
+    },
+    {
+      "id": "ngc",
+      "libretro_full_name": "SNK - Neo Geo Pocket Color",
+      "cores": [
+        "mednafen_ngp"
+      ],
+      "default_core": "mednafen_ngp",
+      "unique_extensions": [
+        "ngc",
+        "npc"
+      ],
+      "supported_extensions": [
+        "ngc",
+        "npc"
+      ]
+    },
+    {
+      "id": "ws",
+      "libretro_full_name": "Bandai - WonderSwan",
+      "cores": [
+        "mednafen_wswan"
+      ],
+      "default_core": "mednafen_wswan",
+      "unique_extensions": [
+        "ws"
+      ],
+      "supported_extensions": [
+        "ws"
+      ]
+    },
+    {
+      "id": "wsc",
+      "libretro_full_name": "Bandai - WonderSwan Color",
+      "cores": [
+        "mednafen_wswan"
+      ],
+      "default_core": "mednafen_wswan",
+      "unique_extensions": [
+        "wsc"
+      ],
+      "supported_extensions": [
+        "wsc"
+      ]
+    },
+    {
+      "id": "dos",
+      "libretro_full_name": "DOS",
+      "cores": [
+        "dosbox_pure"
+      ],
+      "default_core": "dosbox_pure",
+      "unique_extensions": [
+        "dosz"
+      ],
+      "supported_extensions": [
+        "dosz"
+      ]
+    },
+    {
+      "id": "nintendo_3ds",
+      "libretro_full_name": "Nintendo - Nintendo 3DS",
+      "cores": [
+        "azahar",
+        "citra"
+      ],
+      "default_core": "azahar",
+      "unique_extensions": [
+        "3ds",
+        "cci",
+        "cxi",
+        "zcci",
+        "zcxi",
+        "bcci",
+        "bcxi",
+        "3dsx",
+        "z3dsx"
+      ],
+      "supported_extensions": [
+        "3ds",
+        "cci",
+        "cxi",
+        "zcci",
+        "zcxi",
+        "bcci",
+        "bcxi",
+        "3dsx",
+        "z3dsx",
+        "app",
+        "axf",
+        "elf"
+      ]
+    },
+    {
+      "id": "sega_32x",
+      "libretro_full_name": "Sega - 32X",
+      "cores": [
+        "picodrive"
+      ],
+      "default_core": "picodrive",
+      "unique_extensions": [
+        "32x"
+      ],
+      "supported_extensions": [
+        "32x",
+        "bin",
+        "md"
+      ]
+    },
+    {
+      "id": "sg1000",
+      "libretro_full_name": "Sega - SG-1000",
+      "cores": [
+        "gearsystem"
+      ],
+      "default_core": "gearsystem",
+      "unique_extensions": [
+        "sg"
+      ],
+      "supported_extensions": [
+        "sg",
+        "bin",
+        "rom"
+      ]
+    },
+    {
+      "id": "supergrafx",
+      "libretro_full_name": "NEC - PC Engine SuperGrafx",
+      "cores": [
+        "mednafen_supergrafx"
+      ],
+      "default_core": "mednafen_supergrafx",
+      "unique_extensions": [
+        "sgx"
+      ],
+      "supported_extensions": [
+        "sgx",
+        "pce"
+      ]
+    },
+    {
+      "id": "vb",
+      "libretro_full_name": "Nintendo - Virtual Boy",
+      "cores": [
+        "mednafen_vb"
+      ],
+      "default_core": "mednafen_vb",
+      "unique_extensions": [
+        "vb",
+        "vboy"
+      ],
+      "supported_extensions": [
+        "vb",
+        "vboy",
+        "bin"
+      ]
+    },
+    {
+      "id": "pokemini",
+      "libretro_full_name": "Nintendo - Pokemon Mini",
+      "cores": [
+        "pokemini"
+      ],
+      "default_core": "pokemini",
+      "unique_extensions": [
+        "min"
+      ],
+      "supported_extensions": [
+        "min"
+      ]
+    },
+    {
+      "id": "vectrex",
+      "libretro_full_name": "GCE - Vectrex",
+      "cores": [
+        "vecx"
+      ],
+      "default_core": "vecx",
+      "unique_extensions": [
+        "vec"
+      ],
+      "supported_extensions": [
+        "vec",
+        "bin"
+      ]
+    },
+    {
+      "id": "dreamcast",
+      "libretro_full_name": "Sega - Dreamcast",
+      "cores": [
+        "flycast"
+      ],
+      "default_core": "flycast",
+      "unique_extensions": [
+        "cdi",
+        "gdi"
+      ],
+      "supported_extensions": [
+        "chd",
+        "cdi",
+        "gdi",
+        "cue",
+        "m3u"
+      ]
+    },
+    {
+      "id": "saturn",
+      "libretro_full_name": "Sega - Saturn",
+      "cores": [
+        "yabasanshiro"
+      ],
+      "default_core": "yabasanshiro",
+      "unique_extensions": [],
+      "supported_extensions": [
+        "chd",
+        "cue",
+        "iso",
+        "m3u"
+      ]
+    },
+    {
+      "id": "colecovision",
+      "libretro_full_name": "Coleco - ColecoVision",
+      "cores": [
+        "gearcoleco"
+      ],
+      "default_core": "gearcoleco",
+      "unique_extensions": [
+        "col",
+        "cv"
+      ],
+      "supported_extensions": [
+        "col",
+        "cv",
+        "bin",
+        "rom"
+      ]
+    },
+    {
+      "id": "atari5200",
+      "libretro_full_name": "Atari - 5200",
+      "cores": [
+        "a5200"
+      ],
+      "default_core": "a5200",
+      "unique_extensions": [
+        "a52"
+      ],
+      "supported_extensions": [
+        "a52",
+        "bin"
+      ]
+    },
+    {
+      "id": "three_do",
+      "libretro_full_name": "The 3DO Company - 3DO",
+      "cores": [
+        "opera"
+      ],
+      "default_core": "opera",
+      "unique_extensions": [],
+      "supported_extensions": [
+        "chd",
+        "iso",
+        "cue",
+        "bin"
+      ]
+    },
+    {
+      "id": "atari_jaguar",
+      "libretro_full_name": "Atari - Jaguar",
+      "cores": [
+        "virtualjaguar"
+      ],
+      "default_core": "virtualjaguar",
+      "unique_extensions": [
+        "j64",
+        "jag",
+        "abs",
+        "cof"
+      ],
+      "supported_extensions": [
+        "j64",
+        "jag",
+        "rom",
+        "abs",
+        "cof",
+        "bin",
+        "prg",
+        "cue",
+        "cdi",
+        "chd"
+      ]
+    },
+    {
+      "id": "atari800",
+      "libretro_full_name": "Atari - 8-bit Family",
+      "cores": [
+        "atari800"
+      ],
+      "default_core": "atari800",
+      "unique_extensions": [
+        "atr",
+        "atx",
+        "xfd",
+        "dcm",
+        "xex",
+        "car"
+      ],
+      "supported_extensions": [
+        "atr",
+        "atx",
+        "xfd",
+        "dcm",
+        "xex",
+        "car",
+        "cas",
+        "com",
+        "bin",
+        "rom",
+        "m3u"
+      ]
+    },
+    {
+      "id": "msx",
+      "libretro_full_name": "Microsoft - MSX",
+      "cores": [
+        "bluemsx"
+      ],
+      "default_core": "bluemsx",
+      "unique_extensions": [
+        "mx1",
+        "ri"
+      ],
+      "supported_extensions": [
+        "mx1",
+        "ri",
+        "rom",
+        "dsk",
+        "cas",
+        "m3u"
+      ]
+    },
+    {
+      "id": "msx2",
+      "libretro_full_name": "Microsoft - MSX2",
+      "cores": [
+        "bluemsx"
+      ],
+      "default_core": "bluemsx",
+      "unique_extensions": [
+        "mx2"
+      ],
+      "supported_extensions": [
+        "mx2",
+        "rom",
+        "dsk",
+        "cas",
+        "m3u"
+      ]
+    },
+    {
+      "id": "gamecube",
+      "libretro_full_name": "Nintendo - GameCube",
+      "cores": [
+        "dolphin"
+      ],
+      "default_core": "dolphin",
+      "unique_extensions": [
+        "gcm",
+        "tgc"
+      ],
+      "supported_extensions": [
+        "iso",
+        "gcm",
+        "gcz",
+        "ciso",
+        "rvz",
+        "wia",
+        "tgc",
+        "dol",
+        "elf",
+        "m3u"
+      ]
+    },
+    {
+      "id": "wii",
+      "libretro_full_name": "Nintendo - Wii",
+      "cores": [
+        "dolphin"
+      ],
+      "default_core": "dolphin",
+      "unique_extensions": [
+        "wbfs"
+      ],
+      "supported_extensions": [
+        "iso",
+        "wbfs",
+        "rvz",
+        "wia",
+        "gcz",
+        "ciso",
+        "wad",
+        "dol",
+        "elf",
+        "m3u"
+      ]
+    },
+    {
+      "id": "psvita",
+      "libretro_full_name": "Sony - PlayStation Vita",
+      "cores": [
+        "vita3k"
+      ],
+      "default_core": "vita3k",
+      "unique_extensions": [
+        "vpk"
+      ],
+      "supported_extensions": [
+        "vpk",
+        "zip",
+        "pkg",
+        "bin"
+      ]
+    },
+    {
+      "id": "ps2",
+      "libretro_full_name": "Sony - PlayStation 2",
+      "cores": [
+        "armsx2"
+      ],
+      "default_core": "armsx2",
+      "unique_extensions": [],
+      "supported_extensions": [
+        "iso",
+        "chd",
+        "cso",
+        "zso",
+        "cue",
+        "img",
+        "mdf",
+        "m3u",
+        "elf"
+      ]
+    },
+    {
+      "id": "j2me",
+      "libretro_full_name": "Mobile - J2ME",
+      "cores": [
+        "nano_j2me",
+        "armsx2",
+        "vita3k",
+        "dolphin",
+        "bluemsx"
+      ],
+      "default_core": "nano_j2me",
+      "unique_extensions": [
+        "jar"
+      ],
+      "supported_extensions": [
+        "jar"
+      ]
+    }
+  ]
+}

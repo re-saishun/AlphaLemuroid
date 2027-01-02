@@ -1,0 +1,47 @@
+name: Desktop build (Windows + Linux)
+
+on:
+  push:
+    branches: [desktop]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-build.yml"
+  pull_request:
+    paths:
+      - "desktop/**"
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S desktop -B desktop/build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build desktop/build --config Release
+      - name: Smoke test (test core, headless)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            EXE=$(find desktop/build -name 'lemuroid-frontend.exe' | head -1)
+            CORE=$(find desktop/build -name 'test_core*.dll' | head -1)
+          else
+            EXE=$(find desktop/build -name 'lemuroid-frontend' -type f | head -1)
+            CORE=$(find desktop/build -name 'libtest_core*.so' | head -1)
+          fi
+          echo "exe=$EXE core=$CORE"
+          mkdir -p desktop/build/out
+          "$EXE" "$CORE" - 120 desktop/build/out/frame.ppm
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lemuroid-frontend-desktop-${{ matrix.os }}
+          path: |
+            desktop/build/lemuroid-frontend*
+            desktop/build/Release/lemuroid-frontend*
+          if-no-files-found: warn
