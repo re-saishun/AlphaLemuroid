@@ -209,7 +209,7 @@
     <string name="game_crash_import_vita_progress">%1$s (%2$d/%3$d)</string>
 
     <string name="settings_title_reset_settings">Factory reset</string>
-    <string name="settings_description_reset_settings">Reset AlphaLemuroid to its factory settings</string>
+    <string name="settings_description_reset_settings">Reset Lemuroid Frontend to its factory settings</string>
 
     <string name="settings_title_advanced_settings">Advanced Settings</string>
     <string name="settings_description_advanced_settings">Display advanced settings</string>
@@ -228,7 +228,7 @@
     <string name="settings_description_enable_device_rumble">When no controller is connected vibrate the device instead</string>
 
     <string name="reset_settings_warning_message_title">Are you sure?</string>
-    <string name="reset_settings_warning_message_description">This will reset AlphaLemuroid to its factory settings. Saves and States will be preserved.</string>
+    <string name="reset_settings_warning_message_description">This will reset Lemuroid Frontend to its factory settings. Saves and States will be preserved.</string>
 
     <string name="settings_title_save_sync">Cloud saves</string>
     <string name="settings_description_save_sync">Back up and Sync your saves on the cloud</string>
@@ -266,7 +266,7 @@
     <string name="game_context_menu_custom_name_dialog_title">Set custom name</string>
 
     <string name="home_notification_title">Enable notifications</string>
-    <string name="home_notification_message">AlphaLemuroid uses notifications to let you know when a game or operation is running in background.</string>
+    <string name="home_notification_message">Lemuroid Frontend uses notifications to let you know when a game or operation is running in background.</string>
     <string name="home_notification_action">Enable</string>
 
     <string name="home_microphone_title">Enable microphone</string>
@@ -280,7 +280,7 @@
     <string name="settings_description_all_files_access_granted">Enabled — using full file access for ROM folders</string>
 
     <string name="home_empty_title">Select ROMs directory</string>
-    <string name="home_empty_message">AlphaLemuroid needs to scan a directory containing ROM files.\nThis might take up to a few minutes.</string>
+    <string name="home_empty_message">Lemuroid Frontend needs to scan a directory containing ROM files.\nThis might take up to a few minutes.</string>
     <string name="home_empty_action">Select Directory</string>
 
     <string name="home_notification_desmume_deprecated_title">DeSmuME is being retired</string>
@@ -550,7 +550,7 @@
     <string name="game_running_notification_message">Make sure to save your progress</string>
 
     <string name="game_loader_error_gl_incompatible">This Core requires an OpenGL ES version which is not supported by your device.</string>
-    <string name="game_loader_error_load_game">Something bad happened while loading your game. Make sure the ROM is supported by AlphaLemuroid and rescan your games.</string>
+    <string name="game_loader_error_load_game">Something bad happened while loading your game. Make sure the ROM is supported by Lemuroid Frontend and rescan your games.</string>
     <string name="game_loader_error_core_missing">This game\'s core is not installed or could not be loaded. Connect to the internet and try again or open Core Manager.</string>
     <string name="game_loader_error_save">Something bad happened with your save file. If the issue persists, try disabling auto-save.</string>
     <string name="game_loader_error_unsupported_architecture">This Core is not supported by your device.</string>
@@ -558,7 +558,7 @@
     <string name="game_loader_error_generic">Something bad happened. Try the following:\n
         \n\u2022 Disable auto-save and re-run the game
         \n\u2022 Go into Android settings and clear the app cache
-        \n\u2022 Go into AlphaLemuroid settings and perform a Factory Reset
+        \n\u2022 Go into Lemuroid Frontend settings and perform a Factory Reset
         \n\nIf none of the above works, it might be possible that this Game/Core is not supported by this device.
     </string>
 
@@ -683,10 +683,10 @@
     <string name="mobile_settings_help">Help</string>
     <string name="mobile_settings_support">Support</string>
     <string name="lemuroid_help_content"><![CDATA[
-        <b>&#8226; How do I use AlphaLemuroid?</b><br/>
-        Copy your ROM files into a folder on your device and select it in AlphaLemuroid (subfolders are supported). Once the scan finishes, your games will appear automatically.<br/><br/>
+        <b>&#8226; How do I use Lemuroid Frontend?</b><br/>
+        Copy your ROM files into a folder on your device and select it in Lemuroid Frontend (subfolders are supported). Once the scan finishes, your games will appear automatically.<br/><br/>
         <b>&#8226; Why aren\'t my games detected?</b><br/>
-        AlphaLemuroid supports uncompressed ROMs plus <b>.zip</b> and <b>.7z</b> archives (Arcade <i>fbneo</i>/<i>mame2003plus</i> support <b>.zip</b> only and DOS uses <b>.dosz</b>). If an archive isn\'t detected or uses another format (like .rar), extract it first.<br/><br/>
+        Lemuroid Frontend supports uncompressed ROMs plus <b>.zip</b> and <b>.7z</b> archives (Arcade <i>fbneo</i>/<i>mame2003plus</i> support <b>.zip</b> only and DOS uses <b>.dosz</b>). If an archive isn\'t detected or uses another format (like .rar), extract it first.<br/><br/>
         For disc-based games (Dreamcast, Saturn, PSX, PSP, Sega CD), keeping files uncompressed (.chd, .iso, .pbp, .cue/.bin, .gdi) also avoids extraction delays and loads much faster.<br/><br/>
         If a ROM still isn\'t recognized, put it inside a subfolder matching its system name:$SYSTEMS
     ]]></string>
@@ -694,7 +694,7 @@
     <string name="lemuroid_crash_disclamer">It looks like the Libretro core has experienced an unexpected issue. If it\'s persistent please try the following:\n
         \n\u2022 Disable auto-save and re-run the game
         \n\u2022 Go into Android settings and clear the app cache
-        \n\u2022 Go into AlphaLemuroid settings and perform a Factory Reset
+        \n\u2022 Go into Lemuroid Frontend settings and perform a Factory Reset
         \n\n If none of the above works, it might be possible that this Game/Core is not supported by this device.
     </string>
 
@@ -712,7 +712,7 @@
     <string name="java_screen_size_width">Width</string>
     <string name="java_screen_size_height">Height</string>
     <string name="java_screen_size_error">Use %1$d to %2$d</string>
-    <string name="error_message_incompatible_state">This save state is not compatible with the current core version. Please load the latest in-game save or use a previous AlphaLemuroid version.</string>
+    <string name="error_message_incompatible_state">This save state is not compatible with the current core version. Please load the latest in-game save or use a previous Lemuroid Frontend version.</string>
 
     <string name="shader_filter_names_auto">Auto</string>
     <string name="shader_filter_names_off">Off</string>
@@ -1214,7 +1214,7 @@
     <string name="backup_create_title">Create Backup</string>
     <string name="backup_create_description">Export your saves, states, cheats and settings into a single backup archive</string>
     <string name="backup_restore_title">Restore Backup</string>
-    <string name="backup_restore_description">Restore your data from a previously created AlphaLemuroid backup archive</string>
+    <string name="backup_restore_description">Restore your data from a previously created Lemuroid Frontend backup archive</string>
     <string name="backup_options_saves">Saves &amp; save states</string>
     <string name="backup_options_saves_desc">In-game saves, state slots and autosaves</string>
     <string name="backup_options_userdata">Library data &amp; cheats</string>
@@ -1248,7 +1248,7 @@
     <string name="backup_calculating_size">Calculating backup size…</string>
     <string name="backup_archive_size_label">Backup Size:</string>
     <string name="backup_estimated_restore_label">Restore Size:</string>
-    <string name="backup_keep_open_notice">Please keep AlphaLemuroid open during this process.</string>
+    <string name="backup_keep_open_notice">Please keep Lemuroid Frontend open during this process.</string>
     <string name="backup_title_restoring">Restoring Backup</string>
     <string name="backup_title_creating">Creating Backup</string>
     <string name="backup_remaining_time_minutes">%1$dm %2$ds remaining</string>
@@ -1280,7 +1280,7 @@
     <string name="backup_unknown_error">Unknown error</string>
     <string name="backup_error_failed_prefix">Backup failed: %1$s</string>
     <string name="backup_error_restore_prefix">Restore encountered an error: %1$s</string>
-    <string name="backup_error_invalid_archive">The selected file is not a valid AlphaLemuroid backup archive.</string>
+    <string name="backup_error_invalid_archive">The selected file is not a valid Lemuroid Frontend backup archive.</string>
     <string name="backup_error_ps2_cards_game_running">Close the running game before restoring PS2 memory cards</string>
     <string name="backup_error_java_saves_game_running">Close the running game before restoring Java game saves</string>
     <string name="backup_restore_summary_header">Restore completed successfully!\n\n</string>
@@ -1320,9 +1320,9 @@
     <string name="updater_toast_up_to_date">You\'re on the latest version</string>
     <string name="updater_toast_no_releases">No updates available yet</string>
     <string name="updater_toast_error">Could not check for updates: %1$s</string>
-    <string name="settings_title_about">About AlphaLemuroid</string>
+    <string name="settings_title_about">About Lemuroid Frontend</string>
     <string name="settings_description_about">Credits &amp; license</string>
-    <string name="about_app_name">AlphaLemuroid</string>
+    <string name="about_app_name">Lemuroid Frontend</string>
     <string name="about_version_format">v%1$s (%2$d)</string>
     <string name="about_app_tagline">A fork of Lemuroid with many extra features, improvements and a modern UI.</string>
     <string name="about_category_help">Help &amp; Legal</string>
@@ -1334,7 +1334,7 @@
     <string name="about_author_title">Shivam Raj</string>
     <string name="about_author_subtitle">\@BetterCallShiv on GitHub</string>
     <string name="about_source_title">Source Code</string>
-    <string name="about_source_subtitle">github.com/BetterCallShiv/AlphaLemuroid</string>
+    <string name="about_source_subtitle">github.com/BetterCallShiv/Lemuroid Frontend</string>
     <string name="about_category_credits">Credits &amp; Acknowledgements</string>
     <string name="about_credit_swordfish_title">Swordfish90</string>
     <string name="about_credit_swordfish_subtitle">Original Lemuroid &amp; LibretroDroid</string>
@@ -1449,12 +1449,12 @@
     <string name="settings_data_folder_status_missing_permission">All Files Access required: %1$s</string>
     <string name="settings_data_folder_status_unavailable">Unavailable (check storage/SD card): %1$s</string>
     <string name="data_folder_all_files_required_title">All Files Access Required</string>
-    <string name="data_folder_all_files_required_message">AlphaLemuroid needs All Files Access to read and write saves, custom textures and system files inside a custom folder.</string>
+    <string name="data_folder_all_files_required_message">Lemuroid Frontend needs All Files Access to read and write saves, custom textures and system files inside a custom folder.</string>
     <string name="data_folder_grant_permission">Grant Permission</string>
     <string name="data_folder_confirm_title">Move Data Folder?</string>
     <string name="data_folder_confirm_reset_title">Reset Data Folder to Default?</string>
     <string name="data_folder_confirm_message">Target: %1$s\n\n%2$d files (%3$s) across system, saves, states, previews, covers and media will be moved automatically and verified.\n\nAvailable space: %4$s</string>
-    <string name="data_folder_auto_subfolder_note">Note: A dedicated "AlphaLemuroid" subfolder will be used so your other files remain separate.</string>
+    <string name="data_folder_auto_subfolder_note">Note: A dedicated "Lemuroid Frontend" subfolder will be used so your other files remain separate.</string>
     <string name="data_folder_conflict_notice">The destination already contains %1$d existing files (%2$d matching paths).</string>
     <string name="data_folder_action_move">Move Data</string>
     <string name="data_folder_action_keep_existing">Keep Destination Files</string>
@@ -1480,7 +1480,7 @@
     <string name="data_folder_error_same">That folder is already your active Data Folder.</string>
     <string name="data_folder_error_overlap_data">Please choose a folder outside your current Data Folder.</string>
     <string name="data_folder_error_overlap_rom">You cannot choose a ROM folder or a parent folder that contains your ROMs.</string>
-    <string name="data_folder_error_not_writable">AlphaLemuroid cannot write to "%1$s".</string>
+    <string name="data_folder_error_not_writable">Lemuroid Frontend cannot write to "%1$s".</string>
     <string name="data_folder_error_space">Not enough free space in "%1$s". Required: %2$s, Available: %3$s.</string>
     <string name="data_folder_error_already_default">Already using the default Data Folder.</string>
     <string name="data_folder_error_busy">Please wait for library scan, scraping or backup/restore to finish first.</string>
@@ -1523,7 +1523,7 @@
     <string name="overlay_avoid_display_cutout">Keep skins &amp; bezels clear of notch</string>
     <string name="overlay_avoid_display_cutout_desc">Keep custom touch skins and bezels below the notch in portrait and clear of camera cutouts in landscape</string>
     <string name="overlay_hide_builtin_controls">Hide built-in touch controls</string>
-    <string name="overlay_hide_builtin_controls_desc">Hide AlphaLemuroid\'s default buttons when using an interactive overlay</string>
+    <string name="overlay_hide_builtin_controls_desc">Hide Lemuroid Frontend\'s default buttons when using an interactive overlay</string>
     <string name="overlay_hide_on_gamepad">Hide touch overlays on gamepad</string>
     <string name="overlay_hide_on_gamepad_desc">Automatically hide interactive touch overlays when a controller is connected</string>
     <string name="overlay_show_bezel_on_gamepad">Keep bezels visible on gamepad</string>
@@ -1699,7 +1699,7 @@
     <string name="settings_gpu_driver_test">Test</string>
     <string name="settings_gpu_driver_testing">Testing…</string>
     <string name="settings_gpu_driver_delete_title">Delete custom GPU driver?</string>
-    <string name="settings_gpu_driver_delete_message">Remove \"%1$s\" from AlphaLemuroid?</string>
+    <string name="settings_gpu_driver_delete_message">Remove \"%1$s\" from Lemuroid Frontend?</string>
     <string name="settings_gpu_driver_delete_message_with_refs">Remove \"%1$s\"? %2$d active profile(s) using it will revert to System Driver.</string>
     <string name="settings_gpu_driver_status_untested">Untested</string>
     <string name="settings_gpu_driver_status_verified">Verified · Vulkan %1$s</string>
@@ -1735,7 +1735,7 @@
     <string name="tv_all_files_unavailable_summary">Not available in TV Settings — select for setup instructions</string>
     <string name="tv_all_files_unavailable_message">This Android TV does not have an All Files Access settings screen.\n\nCopy your ROM files into:\n%1$s\nand select Rescan.\n\nTo grant All Files Access for custom ROM and Data folders, run this command via ADB:\n%2$s</string>
     <string name="tv_storage_denied_title">Storage Access Needed</string>
-    <string name="tv_storage_denied_message">AlphaLemuroid needs storage access to find your games. Open the app settings, select Permissions and allow Storage.</string>
+    <string name="tv_storage_denied_message">Lemuroid Frontend needs storage access to find your games. Open the app settings, select Permissions and allow Storage.</string>
     <string name="tv_storage_denied_open_settings">Open Settings</string>
 
 </resources>

@@ -74,8 +74,8 @@ android {
         create("alpha") {
             dimension = "brand"
             applicationId = "id.manabupatch.app" // ManabuPatch: side-by-side with stock AlphaLemuroid
-            versionCode = 200
-            versionName = "2.0.0+mp11" // ManabuPatch follows upstream version
+            versionCode = 201
+            versionName = "2.0.0+lf1" // Lemuroid Frontend follows upstream version
         }
 
         create("official") {
@@ -156,8 +156,8 @@ android {
         val isDebug = buildType.name == "debug"
         val appName =
             when {
-                isAlpha && isDebug -> "AlphaLemuroid Debug"
-                isAlpha -> "Alpha Lemuroid"
+                isAlpha && isDebug -> "Lemuroid Frontend"
+                isAlpha -> "Lemuroid Frontend"
                 isDebug -> "LemuroiDebug"
                 else -> "Lemuroid"
             }
@@ -169,7 +169,7 @@ android {
                 if (output != null) {
                     val abi = output.getFilter(com.android.build.VariantOutput.FilterType.ABI.name) ?: "universal"
                     val suffix = if (isDebug) "" else "-$abi"
-                    output.outputFileName = "AlphaLemuroid-v$versionName$suffix.apk"
+                    output.outputFileName = "LemuroidFrontend-v$versionName$suffix.apk"
                 }
             }
         }

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/logo.webp" width="150" alt="AlphaLemuroid Logo" />
+<img src="docs/logo.webp" width="150" alt="Lemuroid Frontend Logo" />
 
-# AlphaLemuroid
+# Lemuroid Frontend
 
 [![Release](https://img.shields.io/github/v/release/BetterCallShiv/AlphaLemuroid?style=flat-square&logo=github&logoColor=00C64E&label=Release&labelColor=000000&color=008F39)](https://github.com/BetterCallShiv/AlphaLemuroid/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/BetterCallShiv/AlphaLemuroid/total?style=flat-square&label=Downloads&labelColor=000000&color=111827)](https://github.com/BetterCallShiv/AlphaLemuroid/releases)
@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Download_APK-00A843?style=for-the-badge&logo=android&logoColor=white" width="220">
 </a>
 
-**AlphaLemuroid** is an enhanced feature-rich fork of [Lemuroid](https://github.com/Swordfish90/Lemuroid) adding extra features like Vulkan Renderer, Custom GPU Drivers (AdrenoTools), RetroAchievements Tracking, Live Gameplay Rewind, 20+ Retro Display Shaders, RetroArch Overlays & Bezels, 5-Step HD Upscaling, Advanced HUD Editor, Custom Combo & Turbo Buttons, Custom Data Folder, Game Media scraping, Multi-Platform Cheats & 60 FPS Patches, 3DS Mods, IPS Patching, Full App Backup & Restore, Unlimited Save States, Interactive UI and much more.
+**Lemuroid Frontend** is an enhanced feature-rich fork of [Lemuroid](https://github.com/Swordfish90/Lemuroid) adding extra features like Vulkan Renderer, Custom GPU Drivers (AdrenoTools), RetroAchievements Tracking, Live Gameplay Rewind, 20+ Retro Display Shaders, RetroArch Overlays & Bezels, 5-Step HD Upscaling, Advanced HUD Editor, Custom Combo & Turbo Buttons, Custom Data Folder, Game Media scraping, Multi-Platform Cheats & 60 FPS Patches, 3DS Mods, IPS Patching, Full App Backup & Restore, Unlimited Save States, Interactive UI and much more.
 
 
 </div>
